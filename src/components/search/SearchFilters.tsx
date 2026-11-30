@@ -123,3 +123,35 @@ export function SortOptions({ query }: SortOptionsProps) {
     </nav>
   );
 }
+interface CategoryIndexProps {
+  categories: Category[];
+  counts: Map<string, number>;
+}
+
+/**
+ * The home's table of contents: every category with how many listings it has,
+ * like the index of a community paper. Honest about a young directory: a
+ * category with nobody yet says so instead of hiding.
+ */
+export function CategoryIndex({ categories, counts }: CategoryIndexProps) {
+  return (
+    <nav className="category-index" aria-labelledby="category-index-heading">
+      <h2 id="category-index-heading">Por categoria</h2>
+      <ol>
+        {categories.map((category) => {
+          const count = counts.get(category.id) ?? 0;
+          return (
+            <li key={category.id}>
+              <Link href={`/?category=${category.slug}#listagens`}>
+                <span className="category-index-name">{category.name}</span>
+                <span className="category-index-count">
+                  {count === 0 ? "ninguém ainda" : count === 1 ? "1 anúncio" : `${count} anúncios`}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}

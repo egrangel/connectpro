@@ -5,7 +5,7 @@ import {
   PHOTOS_PER_LISTING_MIN,
   TERMS_TEXT_MAX_LENGTH,
 } from "@/lib/constants";
-import { saveSettingsAction } from "./actions";
+import { resetThemeAction, saveSettingsAction } from "./actions";
 import { BannerSlidesEditor } from "./BannerSlidesEditor";
 
 interface AdminSettingsPageProps {
@@ -159,6 +159,14 @@ export default async function AdminSettingsPage({ searchParams }: AdminSettingsP
                 <option value="full">Arredondado</option>
               </select>
             </label>
+            <button
+              type="submit"
+              formAction={resetThemeAction}
+              formNoValidate
+              className="mt-4 text-sm font-semibold text-slate-700 underline underline-offset-4 hover:text-slate-900"
+            >
+              Restaurar cores padrão da rede
+            </button>
           </fieldset>
 
           <fieldset className="rounded-lg border border-slate-200 bg-white p-5">
@@ -167,6 +175,10 @@ export default async function AdminSettingsPage({ searchParams }: AdminSettingsP
               <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
                 Nome do site
                 <input type="text" name="siteName" required maxLength={60} defaultValue={branding.siteName} className={inputClass} />
+              </label>
+              <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+                Frase abaixo do nome (cabeçalho)
+                <input type="text" name="tagline" maxLength={80} defaultValue={branding.tagline} className={inputClass} />
               </label>
               <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
                 Texto do rodapé

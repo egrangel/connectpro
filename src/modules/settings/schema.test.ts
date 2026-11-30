@@ -127,3 +127,17 @@ describe("settings schemas", () => {
     }
   });
 });
+
+describe("brandingSchema tagline", () => {
+  test("settings saved before the tagline existed still parse, with the default", () => {
+    const legacy: Record<string, unknown> = { ...DEFAULT_BRANDING };
+    delete legacy.tagline;
+    const parsed = brandingSchema.safeParse(legacy);
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.tagline).toBe(DEFAULT_BRANDING.tagline);
+  });
+
+  test("an empty tagline is allowed (hides the line)", () => {
+    expect(brandingSchema.safeParse({ ...DEFAULT_BRANDING, tagline: "" }).success).toBe(true);
+  });
+});

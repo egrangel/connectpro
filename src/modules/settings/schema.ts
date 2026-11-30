@@ -65,8 +65,13 @@ export const termsSchema = z.object({
 });
 export type TermsConfig = z.infer<typeof termsSchema>;
 
+export const DEFAULT_TAGLINE = "Profissionais da IPR Maringá";
+
 export const brandingSchema = z.object({
   siteName: z.string().trim().min(1, "Informe o nome do site").max(60),
+  // Line under the site name in the header: says whose network this is.
+  // Defaulted so settings saved before the field existed still parse.
+  tagline: z.string().trim().max(80, "Frase do cabeçalho muito longa").default(DEFAULT_TAGLINE),
   logoKey: z.string().nullable(),
   footerText: z.string().trim().max(300),
 });
@@ -96,10 +101,11 @@ export const DEFAULT_BANNER: BannerConfig = {
 
 // Paleta extraída do emblema Connect UPP: anel dourado, globo azul-marinho,
 // anel interno ciano e chama laranja-vermelha.
+// Superfície: o creme do anel; destaque: o cobre do anel dourado.
 export const DEFAULT_THEME: ThemeConfig = {
   primary: "#1A3D8A",
-  accent: "#C8880A",
-  surface: "#F8F6EF",
+  accent: "#B8741A",
+  surface: "#F7F3EA",
   text: "#0F1E40",
   radius: "md",
 };
@@ -133,9 +139,10 @@ Você pode solicitar a exclusão da sua conta e dos seus anúncios a qualquer mo
 
 export const DEFAULT_BRANDING: BrandingConfig = {
   siteName: "Rede Connect UPP",
+  tagline: DEFAULT_TAGLINE,
   logoKey: "/branding/connect-upp-logo.png",
   footerText:
-    "Profissionais e serviços da nossa comunidade, reunidos em um só lugar.",
+    "Profissionais da nossa comunidade, revisados antes de entrar no ar.",
 };
 
 export interface SiteConfig {

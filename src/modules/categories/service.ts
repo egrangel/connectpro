@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { LISTING_STATUS } from "@/lib/constants";
 import { slugify } from "@/lib/text";
 import { z } from "zod";
 
@@ -44,4 +45,14 @@ export async function deleteCategory(id: string): Promise<{ ok: boolean; error?:
   }
   await prisma.category.delete({ where: { id } });
   return { ok: true };
+}
+
+/** Published listings per category id, for the home's category index. */
+export async function countPublishedByCategory(): Promise<Map<string, number>> {
+  const rows = await prisma.listing.groupBy({
+    by: ["categoryId"],
+    where: { status: LISTING_STATUS.PUBLISHED },
+    _count: { _all: true },
+  });
+  return new Map(rows.map((row) => [row.categoryId, row._count._all]));
 }

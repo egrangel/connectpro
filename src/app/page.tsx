@@ -2,14 +2,17 @@ import { authHref } from "@/modules/auth/destination";
 import Link from "next/link";
 import { after } from "next/server";
 import { HeroBanner } from "@/components/site/HeroBanner";
-import { DirectoryCategories, DirectorySearch, SortOptions } from "@/components/search/SearchFilters";
+import { CategoryIndex, DirectoryCategories, DirectorySearch, SortOptions } from "@/components/search/SearchFilters";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { searchTerms } from "@/lib/text";
-import { listActiveCategories } from "@/modules/categories/service";
+import { countPublishedByCategory, listActiveCategories } from "@/modules/categories/service";
 import { listingQuerySchema } from "@/modules/listings/schema";
 import { searchPublishedListings } from "@/modules/listings/service";
 import { recordSearchTerms } from "@/modules/reports/service";
 import { getSiteConfig } from "@/modules/settings/service";
+
+/** Below this many published listings the home invites people to advertise. */
+const YOUNG_DIRECTORY_THRESHOLD = 10;
 
 interface HomePageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -87,35 +90,59 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     after(() => recordSearchTerms(terms));
   }
 
-  const [config, categories, results] = await Promise.all([
+  // Searching, filtering or paging: the visitor is past the introduction, so
+  // the page leads with the search and the results.
+  const isBrowsing = Boolean(query.q || query.category || query.page > 1);
+
+  const [config, categories, results, categoryCounts] = await Promise.all([
     getSiteConfig(),
     listActiveCategories(),
     searchPublishedListings(query),
+    isBrowsing ? Promise.resolve(null) : countPublishedByCategory(),
   ]);
 
   const { reviewsEnabled } = config.features;
 
-  // The banner introduces the directory. Once the visitor has searched,
-  // filtered or paged, it only pushes their results below the fold.
-  const isBrowsing = Boolean(query.q || query.category || query.page > 1);
-  const hasBanner = !isBrowsing && config.banner.enabled && config.banner.slides.length > 0;
-  const ResultsHeading = hasBanner ? "h2" : "h1";
+  // The banner returns only with the network's own photography: the bundled
+  // default art (/branding/…) is illustrative and read as stock.
+  const ownSlides = config.banner.slides.filter(
+    (slide) => slide.imageKey && !slide.imageKey.startsWith("/branding/"),
+  );
+  const hasBanner = !isBrowsing && config.banner.enabled && ownSlides.length > 0;
+  // With zero listings the empty state already carries this invitation.
+  const isYoungDirectory = !isBrowsing && results.total > 0 && results.total < YOUNG_DIRECTORY_THRESHOLD;
+  const advertiseHref = authHref("/register", "/my-listings/new");
+  const ResultsHeading = isBrowsing ? "h1" : "h2";
 
   return (
     <>
-      <div className="site-frame directory-entry">
-        <p className="mb-2 text-sm text-[var(--color-muted)]">Os anúncios passam por revisão antes de entrar no diretório.</p>
-        <DirectorySearch query={query} />
-      </div>
+      {isBrowsing || !categoryCounts ? (
+        <div className="site-frame directory-entry">
+          <p className="mb-2 text-sm text-[var(--color-muted)]">Os anúncios passam por revisão antes de entrar no diretório.</p>
+          <DirectorySearch query={query} />
+        </div>
+      ) : (
+        <section className="site-frame directory-opening" aria-labelledby="opening-title">
+          <div className="directory-opening-copy">
+            <h1 id="opening-title" className="display-title">Quem da nossa rede pode te ajudar?</h1>
+            <p>
+              Profissionais e serviços de quem caminha com a gente. Cada anúncio é revisado pela
+              administração da rede antes de ir ao ar, e o contato é direto com a pessoa.
+            </p>
+            <DirectorySearch query={query} />
+          </div>
+          <CategoryIndex categories={categories} counts={categoryCounts} />
+        </section>
+      )}
       {hasBanner && (
         <div className="site-frame">
-          <HeroBanner banner={config.banner} />
+          <HeroBanner banner={{ ...config.banner, slides: ownSlides }} />
         </div>
       )}
 
       <section id="listagens" className="site-frame directory-section">
-        <div className="directory-layout">
-          <DirectoryCategories categories={categories} query={query} />
+        <div className={isBrowsing ? "directory-layout" : undefined}>
+          {isBrowsing && <DirectoryCategories categories={categories} query={query} />}
           <div className="min-w-0">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -172,6 +199,17 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </div>
         </div>
       </section>
+
+      {isYoungDirectory && (
+        <section className="site-frame directory-invite" aria-labelledby="invite-title">
+          <h2 id="invite-title" className="section-title">A rede está começando.</h2>
+          <p>
+            Presta algum serviço? Seja um dos primeiros a anunciar. A administração revisa o anúncio e
+            ele entra no ar para toda a comunidade.
+          </p>
+          <Link href={advertiseHref} className="site-button">Anunciar meu serviço</Link>
+        </section>
+      )}
     </>
   );
 }

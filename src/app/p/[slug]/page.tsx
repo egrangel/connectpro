@@ -13,6 +13,7 @@ import {
   WhatsappIcon,
 } from "@/components/ui/contact-icons";
 import { StarRating } from "@/components/ui/StarRating";
+import { ReviewedSeal } from "@/components/site/ReviewedSeal";
 import { instagramProfileUrl } from "@/modules/listings/instagram";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getPublishedListingBySlug } from "@/modules/listings/service";
@@ -159,6 +160,8 @@ export default async function ListingPage({ params, searchParams }: ListingPageP
           <div>
             <h1 className="display-title mt-3">{listing.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-[var(--color-muted)]">
+              <ReviewedSeal size="full" />
+              <span className="font-semibold">{listing.category.name}</span>
               {listing.city && <span className="font-semibold">{listing.city}</span>}
               {reviewsEnabled && (
                 <span className="flex items-center gap-1.5 font-semibold">
@@ -186,10 +189,9 @@ export default async function ListingPage({ params, searchParams }: ListingPageP
               <p className="text-[var(--color-muted)]">Nenhum contato informado.</p>
             )}
           </div>
-          {/* Curation is the product: say it where trust is decided, without
-              claiming more than an admin review. */}
+          {/* The seal in the header states the review; here, who does what. */}
           <p className="mt-4 text-xs leading-5 text-[var(--color-muted)]">
-            Anúncio revisado pela administração da rede antes de ir ao ar. O contato e a contratação são feitos direto com o profissional.
+            O contato e a contratação são feitos direto com o profissional.
           </p>
         </aside>
         {listing.photos.length > 0 && <PhotoCarousel photos={listing.photos} title={listing.title} />}

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import {
+  DEFAULT_THEME,
   bannerSchema,
   brandingSchema,
   featuresSchema,
@@ -31,6 +32,15 @@ async function resolveImageKey(
     return saved.storageKey;
   }
   return currentKey;
+}
+
+/** Puts the colour theme back to the emblem palette; everything else stays. */
+export async function resetThemeAction(): Promise<void> {
+  await requireAdmin();
+  const current = await getSiteConfig();
+  await updateSiteConfig({ ...current, theme: DEFAULT_THEME });
+  revalidatePath("/", "layout");
+  redirect("/admin/settings?saved=1");
 }
 
 export async function saveSettingsAction(formData: FormData): Promise<void> {
@@ -76,6 +86,7 @@ export async function saveSettingsAction(formData: FormData): Promise<void> {
   });
   const branding = brandingSchema.safeParse({
     siteName: formData.get("siteName"),
+    tagline: formData.get("tagline") ?? "",
     logoKey,
     footerText: formData.get("footerText"),
   });

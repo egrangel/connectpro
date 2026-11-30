@@ -4,8 +4,11 @@
    in the admin portal (injected as inline CSS vars in the root layout). */
 :root {
   --color-primary: #1A3D8A;
-  --color-accent: #C8880A;
-  --color-surface: #F8F6EF;
+  --color-accent: #B8741A;
+  --color-surface: #F7F3EA;
+  /* The emblem's flame. Fixed (not themeable) and used once per page at most:
+     the dot on the "Revisado pela rede" seal. */
+  --color-flame: #D9481C;
   --color-text: #0F1E40;
   --radius: 10px;
   --color-panel: color-mix(in srgb, var(--color-surface) 54%, white);
@@ -105,7 +108,7 @@ body {
 :root {
   --site-width: 76rem;
   --site-gutter: clamp(1rem, 4vw, 3.5rem);
-  --font-display: Georgia, "Times New Roman", serif;
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
 }
 .site-frame { width: min(100% - var(--site-gutter) * 2, var(--site-width)); margin-inline: auto; }
 .site-header { background: white; border-bottom: 1px solid var(--color-line); }
@@ -116,7 +119,8 @@ body {
 .display-title, .section-title {
   font-family: var(--font-display);
   font-weight: 400;
-  letter-spacing: -.035em;
+  font-optical-sizing: auto;
+  letter-spacing: -.025em;
   overflow-wrap: anywhere;
 }
 .display-title { font-size: clamp(2.5rem, 1.63rem + 3.5vw, 5.25rem); line-height: .99; text-wrap: balance; }
@@ -320,3 +324,111 @@ body {
 
 /* Thumbnail strip: fade the right edge so an overflowing row reads as scrollable. */
 .photo-strip { mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent); padding-right: 2rem; }
+
+/* ---------- Identity: "a rede, não o catálogo" (2026-11-30) ---------- */
+
+/* Header brand: name plus the tagline that says whose network this is. */
+.site-brand { display: grid; line-height: 1.15; }
+.site-brand-name { font: 400 1.25rem/1.1 var(--font-display); letter-spacing: -.02em; }
+.site-brand-tagline { font-size: .75rem; font-weight: 600; color: var(--color-muted); }
+@media (max-width: 30rem) {
+  .site-brand-name { font-size: 1.0625rem; }
+  .site-nav .site-button { padding-inline: .75rem; }
+}
+
+/* Home opening: the question, the promise and the search on the left; the
+   category index, like a paper's table of contents, on the right. */
+.directory-opening {
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 3rem);
+  padding-block: clamp(1.75rem, 5vw, 4rem) clamp(1rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--color-line);
+}
+.directory-opening-copy > p { max-width: 46ch; margin: 1.25rem 0 1.5rem; color: var(--color-muted); line-height: 1.6; }
+.directory-opening .display-title { max-width: 14ch; }
+.category-index h2 {
+  padding-bottom: .625rem;
+  border-bottom: 2px solid var(--color-accent);
+  font-size: .8125rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.category-index li { border-bottom: 1px solid var(--color-line); }
+.category-index a {
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  min-height: 2.75rem;
+  padding: .75rem .25rem;
+}
+.category-index-name { font: 400 1.25rem/1.2 var(--font-display); letter-spacing: -.015em; }
+.category-index-count {
+  margin-left: auto;
+  flex: none;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.category-index a:hover .category-index-name { color: var(--color-primary); text-decoration: underline; text-underline-offset: .18em; }
+@media (min-width: 56rem) {
+  .directory-opening { grid-template-columns: minmax(0, 1.15fr) minmax(16rem, .85fr); align-items: end; }
+}
+
+/* Invitation while the directory is young (fewer than ten listings). */
+.directory-invite {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--color-accent);
+}
+.directory-invite p { max-width: 52ch; color: var(--color-muted); line-height: 1.6; }
+
+/* The seal: the emblem's gilded ring, its flame as the one hot dot. */
+.reviewed-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .75rem;
+  font-weight: 650;
+  color: color-mix(in srgb, var(--color-accent) 55%, var(--color-text));
+}
+.reviewed-seal--full { font-size: .8125rem; }
+.reviewed-seal-mark { width: 1.375rem; height: 1.375rem; flex: none; }
+.reviewed-seal-ring { fill: none; stroke: var(--color-accent); stroke-width: 1.6; }
+.reviewed-seal-inner { fill: color-mix(in srgb, var(--color-accent) 14%, white); stroke: none; }
+.reviewed-seal-check { fill: none; stroke: color-mix(in srgb, var(--color-accent) 55%, var(--color-text)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.reviewed-seal-flame { fill: var(--color-flame); }
+
+/* Listing card: the title link covers the whole card; WhatsApp sits above it. */
+.listing-preview { position: relative; }
+.listing-preview-link::after { content: ""; position: absolute; inset: 0; }
+.listing-preview:hover h3 { text-decoration: none; }
+.listing-preview:hover .listing-preview-link { text-decoration: underline; text-underline-offset: .18em; }
+.listing-preview-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto; padding-top: .5rem; }
+.listing-preview-whatsapp {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  min-height: 2.75rem;
+  padding: .5rem .875rem;
+  border: 1px solid var(--color-field-line);
+  border-radius: var(--radius);
+  background: white;
+  color: var(--color-primary);
+  font-size: .875rem;
+  font-weight: 650;
+}
+.listing-preview-whatsapp:hover { border-color: var(--color-primary); }
+
+/* Footer: the network on the left, the church that holds it on the right. */
+.site-footer-inner { display: grid; gap: 1.5rem; padding-block: 2.5rem; }
+.site-footer-church { display: flex; align-items: center; gap: .875rem; }
+@media (min-width: 40rem) {
+  .site-footer-inner { grid-template-columns: 1fr auto; align-items: end; }
+}

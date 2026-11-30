@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { canOptimizeImage } from "@/lib/images";
 import { logoutAction } from "@/modules/auth/actions";
+import { authHref } from "@/modules/auth/destination";
 import { ROLES } from "@/lib/constants";
 import type { SessionUser } from "@/lib/auth/session";
 import type { BrandingConfig } from "@/modules/settings/schema";
@@ -35,9 +36,11 @@ export function SiteHeader({ branding, user }: SiteHeaderProps) {
               {branding.siteName.charAt(0)}
             </span>
           )}
-          {/* An emblem alone doesn't say whose site this is; the name does. */}
-          <span className={`truncate text-lg ${branding.logoKey ? "sr-only sm:not-sr-only" : ""}`}>
-            {branding.siteName}
+          {/* An emblem alone doesn't say whose site this is; the name and the
+              tagline do, on phones too. */}
+          <span className="site-brand min-w-0">
+            <span className="site-brand-name">{branding.siteName}</span>
+            {branding.tagline && <span className="site-brand-tagline">{branding.tagline}</span>}
           </span>
         </Link>
 
@@ -83,11 +86,10 @@ export function SiteHeader({ branding, user }: SiteHeaderProps) {
               >
                 Entrar
               </Link>
-              <Link
-                href="/register"
-                className="site-button"
-              >
-                Criar conta
+              {/* What a visitor comes to do here is find someone or offer a
+                  service; the account is created inside the advertise flow. */}
+              <Link href={authHref("/register", "/my-listings/new")} className="site-button">
+                Anunciar meu serviço
               </Link>
             </>
           )}

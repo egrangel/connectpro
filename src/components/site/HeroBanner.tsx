@@ -49,7 +49,8 @@ export function HeroBanner({ banner }: HeroBannerProps) {
         <div className="hero-slides">
           {slides.map((entry, slideIndex) => (
             <div className="hero-slide" key={slideIndex} aria-hidden={slideIndex !== index || undefined}>
-              <h1 className="display-title">{entry.headline}</h1>
+              {/* The page's h1 is the directory opening; slides are secondary. */}
+              <h2 className="display-title">{entry.headline}</h2>
               {entry.subheadline && <p>{entry.subheadline}</p>}
               {entry.ctaText && (
                 <a className="site-button" href={entry.ctaUrl || "#listagens"}>{entry.ctaText}</a>
