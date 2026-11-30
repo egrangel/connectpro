@@ -54,9 +54,14 @@ export function SiteHeader({ branding, user }: SiteHeaderProps) {
           )}
           {user ? (
             <form action={logoutAction} className="flex items-center gap-3">
-              <span className="hidden text-[var(--color-muted)] sm:inline">
-                Olá, {user.displayName.split(" ")[0]}
-              </span>
+              <Link
+                href="/account"
+                title="Minha conta"
+                className="rounded-[var(--radius)] px-3 py-2 font-semibold transition hover:bg-white/70"
+              >
+                <span className="sm:hidden">Conta</span>
+                <span className="hidden sm:inline">Olá, {user.displayName.split(" ")[0]}</span>
+              </Link>
               <button
                 type="submit"
                 className="rounded-[var(--radius)] border border-[var(--color-line)] bg-white/70 px-3 py-2 font-semibold transition hover:bg-white"

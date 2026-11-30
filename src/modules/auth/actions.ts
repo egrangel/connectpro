@@ -3,11 +3,18 @@
 import { authDestination, authHref, type LoginState } from "./destination";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createSession, destroySession } from "@/lib/auth/session";
+import { createSession, destroySession, getCurrentSessionId, requireUser } from "@/lib/auth/session";
 import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
-import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from "./schema";
+import {
+  changePasswordSchema,
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from "./schema";
 import {
   authenticateUser,
+  changePassword,
   createPasswordResetGrant,
   registerUser,
   resetPassword,
@@ -133,6 +140,34 @@ export async function resetPasswordAction(formData: FormData): Promise<void> {
   // resetPassword revoked every existing session; this one is brand new.
   await createSession(result.userId);
   redirect(next ?? "/");
+}
+
+function backToAccount(error: string): never {
+  redirect(`/account?${new URLSearchParams({ error })}`);
+}
+
+export async function changePasswordAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const sessionId = await getCurrentSessionId();
+  if (!sessionId) redirect("/login");
+
+  const parsed = changePasswordSchema.safeParse({
+    currentPassword: formData.get("currentPassword"),
+    password: formData.get("password"),
+    passwordConfirm: formData.get("passwordConfirm"),
+  });
+  if (!parsed.success) {
+    backToAccount(parsed.error.issues[0]?.message ?? "Dados inválidos");
+  }
+  if (!checkRateLimit(`change-password:${user.id}`, RATE_LIMITS.changePassword)) {
+    backToAccount(RATE_LIMIT_ERROR);
+  }
+
+  const result = await changePassword(user.id, sessionId, parsed.data);
+  if (!result.ok) {
+    backToAccount(result.error ?? "Dados inválidos");
+  }
+  redirect("/account?saved=1");
 }
 
 export async function logoutAction(): Promise<void> {

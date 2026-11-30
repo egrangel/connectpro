@@ -6,10 +6,17 @@ import {
   INVALID_RESET_ERROR,
   RATE_LIMIT_ERROR,
   REGISTER_CREATE_ERROR,
+  WRONG_CURRENT_PASSWORD_ERROR,
   resolveAuthError,
   type AuthFlow,
 } from "./auth-errors";
-import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from "./schema";
+import {
+  changePasswordSchema,
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from "./schema";
 
 const CRAFTED = "Sua conta foi bloqueada, ligue para 0800";
 
@@ -23,7 +30,7 @@ describe("resolveAuthError", () => {
     expect(resolveAuthError("register", "")).toBeNull();
   });
 
-  test.each<AuthFlow>(["register", "login", "forgotPassword", "resetPassword"])(
+  test.each<AuthFlow>(["register", "login", "forgotPassword", "resetPassword", "changePassword"])(
     "replaces text that did not come from the %s flow",
     (flow) => {
       // ?error= is part of the URL, so anyone can put text there; the page
@@ -43,6 +50,13 @@ describe("resolveAuthError", () => {
     });
   });
 
+  test("offers password recovery when the current password is wrong", () => {
+    expect(resolveAuthError("changePassword", WRONG_CURRENT_PASSWORD_ERROR)).toEqual({
+      message: WRONG_CURRENT_PASSWORD_ERROR,
+      hint: "forgot-password",
+    });
+  });
+
   test("offers password recovery for the generic login failure", () => {
     expect(resolveAuthError("login", GENERIC_LOGIN_ERROR)).toEqual({
       message: GENERIC_LOGIN_ERROR,
@@ -51,7 +65,7 @@ describe("resolveAuthError", () => {
   });
 
   test("shows the rate limit message on every flow", () => {
-    for (const flow of ["register", "login", "forgotPassword", "resetPassword"] as const) {
+    for (const flow of ["register", "login", "forgotPassword", "resetPassword", "changePassword"] as const) {
       expect(resolveAuthError(flow, RATE_LIMIT_ERROR)?.message).toBe(RATE_LIMIT_ERROR);
     }
   });
@@ -86,6 +100,16 @@ describe("every schema message is on its flow's allowlist", () => {
       ],
     ],
   ];
+
+  cases.push([
+    "changePassword",
+    [
+      WRONG_CURRENT_PASSWORD_ERROR,
+      ...schemaMessages(changePasswordSchema.safeParse({ currentPassword: "", password: "1", passwordConfirm: "2" })),
+      ...schemaMessages(changePasswordSchema.safeParse({ currentPassword: "a", password: "x".repeat(129), passwordConfirm: "x".repeat(129) })),
+      ...schemaMessages(changePasswordSchema.safeParse({ currentPassword: "12345678", password: "12345678", passwordConfirm: "12345678" })),
+    ],
+  ]);
 
   test.each(cases)("%s", (flow, messages) => {
     expect(messages.length).toBeGreaterThan(0);

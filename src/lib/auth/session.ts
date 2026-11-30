@@ -43,6 +43,12 @@ export async function destroySession(): Promise<void> {
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
 
+/** The current request's session id, if any (validity is not checked here). */
+export async function getCurrentSessionId(): Promise<string | undefined> {
+  const cookieStore = await cookies();
+  return cookieStore.get(SESSION_COOKIE_NAME)?.value;
+}
+
 /**
  * Returns the logged-in user or null. Safe to call from any server context.
  * Memoized per request so the root layout, nested layouts and pages share one

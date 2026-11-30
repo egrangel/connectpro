@@ -3,7 +3,7 @@
 // otherwise anyone could craft a link that puts their own text in an alert on
 // the real domain.
 
-export type AuthFlow = "register" | "login" | "forgotPassword" | "resetPassword";
+export type AuthFlow = "register" | "login" | "forgotPassword" | "resetPassword" | "changePassword";
 
 /** A follow-up line offered under the message when the likely way out is known. */
 export type AuthErrorHint = "has-account" | "forgot-password" | null;
@@ -29,11 +29,15 @@ export const INVALID_RESET_ERROR = "Link inválido ou expirado. Solicite um novo
 /** resetPasswordSchema's message for a token with the wrong shape. */
 export const INVALID_LINK_ERROR = "Link inválido ou expirado.";
 
+/** changePassword's answer when the current password does not match. */
+export const WRONG_CURRENT_PASSWORD_ERROR = "A senha atual está incorreta.";
+
 export const AUTH_FALLBACK_ERROR: Record<AuthFlow, string> = {
   register: "Não foi possível criar a conta. Confira os dados e tente de novo.",
   login: "Não foi possível entrar. Confira os dados e tente de novo.",
   forgotPassword: "Não foi possível enviar o link. Confira o e-mail e tente de novo.",
   resetPassword: "Não foi possível salvar a nova senha. Tente de novo.",
+  changePassword: "Não foi possível alterar a senha. Tente de novo.",
 };
 
 // Keep in sync with schema.ts; auth-errors.test.ts fails when a schema message
@@ -68,11 +72,22 @@ const KNOWN_ERRORS: Record<AuthFlow, ReadonlySet<string>> = {
     "Senha muito longa",
     "As senhas não conferem",
   ]),
+  changePassword: new Set([
+    WRONG_CURRENT_PASSWORD_ERROR,
+    RATE_LIMIT_ERROR,
+    INVALID_DATA_ERROR,
+    "Informe a senha atual",
+    "A senha deve ter no mínimo 8 caracteres",
+    "Senha muito longa",
+    "As senhas não conferem",
+    "A nova senha deve ser diferente da atual",
+  ]),
 };
 
 const HINTS: Partial<Record<AuthFlow, Record<string, AuthErrorHint>>> = {
   register: { [REGISTER_CREATE_ERROR]: "has-account" },
   login: { [GENERIC_LOGIN_ERROR]: "forgot-password" },
+  changePassword: { [WRONG_CURRENT_PASSWORD_ERROR]: "forgot-password" },
 };
 
 export function resolveAuthError(flow: AuthFlow, raw: string | undefined): AuthError | null {

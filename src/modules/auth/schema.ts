@@ -48,3 +48,24 @@ export const resetPasswordSchema = z
     path: ["passwordConfirm"],
   });
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+// Changing the password while signed in. The current password is required so a
+// borrowed or stolen session cannot lock the owner out of their own account.
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Informe a senha atual").max(128, "Senha muito longa"),
+    password: z
+      .string()
+      .min(8, "A senha deve ter no mínimo 8 caracteres")
+      .max(128, "Senha muito longa"),
+    passwordConfirm: z.string(),
+  })
+  .refine((data) => data.password === data.passwordConfirm, {
+    message: "As senhas não conferem",
+    path: ["passwordConfirm"],
+  })
+  .refine((data) => data.password !== data.currentPassword, {
+    message: "A nova senha deve ser diferente da atual",
+    path: ["password"],
+  });
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

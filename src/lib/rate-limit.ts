@@ -21,6 +21,8 @@ export const RATE_LIMITS = {
   // Applied per IP *and* per target address, so neither a scanner nor a
   // mail-bomb aimed at one inbox gets far.
   passwordReset: { limit: 5, windowMs: 60 * 60 * 1000 },
+  // Per account: guessing the current password from a hijacked session.
+  changePassword: { limit: 5, windowMs: 15 * 60 * 1000 },
 } as const satisfies Record<string, RateLimitRule>;
 
 /** Returns true when the action is allowed, false when rate-limited. */

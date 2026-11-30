@@ -8,8 +8,14 @@ import {
   resetTokenExpiry,
 } from "@/lib/auth/reset-token";
 import { ROLES } from "@/lib/constants";
-import { GENERIC_LOGIN_ERROR, INVALID_RESET_ERROR, REGISTER_CREATE_ERROR } from "./auth-errors";
+import {
+  GENERIC_LOGIN_ERROR,
+  INVALID_RESET_ERROR,
+  REGISTER_CREATE_ERROR,
+  WRONG_CURRENT_PASSWORD_ERROR,
+} from "./auth-errors";
 import type {
+  ChangePasswordInput,
   ForgotPasswordInput,
   LoginInput,
   RegisterInput,
@@ -131,4 +137,34 @@ export async function resetPassword(input: ResetPasswordInput): Promise<AuthResu
   ]);
 
   return { ok: true, userId: grant.userId };
+}
+
+/**
+ * Changes a signed-in user's password after checking the current one. Every
+ * other session and any outstanding reset link is revoked, so a device that
+ * was left signed in (or a leaked link) stops working; the session making the
+ * change stays signed in.
+ */
+export async function changePassword(
+  userId: string,
+  currentSessionId: string,
+  input: ChangePasswordInput,
+): Promise<AuthResult> {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user || !user.isActive) {
+    return { ok: false, error: WRONG_CURRENT_PASSWORD_ERROR };
+  }
+  const isValid = await verifyPassword(input.currentPassword, user.passwordHash);
+  if (!isValid) {
+    return { ok: false, error: WRONG_CURRENT_PASSWORD_ERROR };
+  }
+
+  const passwordHash = await hashPassword(input.password);
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
+    prisma.passwordResetToken.deleteMany({ where: { userId } }),
+    prisma.session.deleteMany({ where: { userId, id: { not: currentSessionId } } }),
+  ]);
+
+  return { ok: true, userId };
 }
