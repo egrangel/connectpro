@@ -4,7 +4,7 @@ import { PASSWORD_RESET_TOKEN_TTL_MINUTES } from "@/lib/constants";
 import { resolveBaseUrl } from "@/lib/url";
 import type { PasswordResetGrant } from "./service";
 
-const SUBJECT = "Redefinição de senha — Connect";
+const SUBJECT = "Redefinição de senha — Rede Connect UPP";
 
 export function buildResetUrl(token: string, baseUrl: string, next?: string): string {
   return `${baseUrl}${authHref("/reset-password", next, { token })}`;
@@ -23,7 +23,7 @@ export function buildPasswordResetEmail(
   const text = [
     `${greeting},`,
     "",
-    "Recebemos um pedido para redefinir a senha da sua conta no Connect.",
+    "Recebemos um pedido para redefinir a senha da sua conta na Rede Connect UPP.",
     "Abra o endereço abaixo para escolher uma nova senha:",
     "",
     resetUrl,
@@ -35,8 +35,8 @@ export function buildPasswordResetEmail(
   const html = [
     '<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.6;color:#1f2430">',
     `<p>${escapeHtml(greeting)},</p>`,
-    "<p>Recebemos um pedido para redefinir a senha da sua conta no Connect.</p>",
-    `<p><a href="${escapeHtml(resetUrl)}" style="display:inline-block;background:#2f6bff;color:#ffffff;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none">Redefinir minha senha</a></p>`,
+    "<p>Recebemos um pedido para redefinir a senha da sua conta na Rede Connect UPP.</p>",
+    `<p><a href="${escapeHtml(resetUrl)}" style="display:inline-block;background:#1A3D8A;color:#ffffff;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none">Redefinir minha senha</a></p>`,
     `<p style="color:#5b6272;font-size:13px">${escapeHtml(validity)}</p>`,
     `<p style="color:#5b6272;font-size:13px">${escapeHtml(ignore)}</p>`,
     "</div>",

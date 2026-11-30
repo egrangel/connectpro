@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { canOptimizeImage } from "@/lib/images";
 import { logoutAction } from "@/modules/auth/actions";
 import { ROLES } from "@/lib/constants";
 import type { SessionUser } from "@/lib/auth/session";
@@ -15,11 +17,15 @@ export function SiteHeader({ branding, user }: SiteHeaderProps) {
       <div className="site-frame site-header-inner">
         <Link href="/" className="flex min-w-0 items-center gap-3 font-semibold tracking-tight">
           {branding.logoKey ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            // Box sized for a wide logo; a square one is contained inside it.
+            <Image
               src={branding.logoKey}
               alt=""
-              className="h-10 w-auto max-w-24 object-contain sm:max-w-42"
+              width={168}
+              height={40}
+              priority
+              className="h-10 w-auto max-w-24 object-contain object-left sm:max-w-42"
+              unoptimized={!canOptimizeImage(branding.logoKey)}
             />
           ) : (
             <span

@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { canOptimizeImage } from "@/lib/images";
 import { StarRating } from "@/components/ui/StarRating";
 import type { PublicListing } from "@/modules/listings/service";
 
@@ -14,8 +16,13 @@ export function ListingCard({ listing, showRating = true }: ListingCardProps) {
     <Link href={`/p/${listing.slug}`} className="listing-preview">
       {cover && (
         <div className="listing-preview-media">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cover.storageKey} alt={cover.altText ?? ""} loading="lazy" />
+          <Image
+            src={cover.storageKey}
+            alt={cover.altText ?? ""}
+            fill
+            sizes="(min-width: 48rem) 22rem, 100vw"
+            unoptimized={!canOptimizeImage(cover.storageKey)}
+          />
         </div>
       )}
       <div className="flex flex-1 flex-col gap-2 py-3">

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { normalizeContactPhone } from "./contact-phone";
+import { formatContactPhone, normalizeContactPhone } from "./contact-phone";
 
 describe("normalizeContactPhone", () => {
   test.each([
@@ -13,5 +13,21 @@ describe("normalizeContactPhone", () => {
     ["+55 44 9999", null],
   ])("normalizes %s", (input, expected) => {
     expect(normalizeContactPhone(input)).toBe(expected);
+  });
+});
+
+describe("formatContactPhone", () => {
+  test("formats Brazilian mobile and landline numbers", () => {
+    expect(formatContactPhone("5544991479535")).toBe("(44) 99147-9535");
+    expect(formatContactPhone("554432251234")).toBe("(44) 3225-1234");
+  });
+
+  test("keeps international numbers with a plus sign", () => {
+    expect(formatContactPhone("14155550123")).toBe("+14155550123");
+  });
+
+  test("round-trips whatever shape the author typed", () => {
+    const normalized = normalizeContactPhone("44 9 9147-9535");
+    expect(normalized && formatContactPhone(normalized)).toBe("(44) 99147-9535");
   });
 });

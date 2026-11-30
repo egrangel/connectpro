@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useEffect, useCallback } from "react";
+import { canOptimizeImage } from "@/lib/images";
 import type { BannerConfig } from "@/modules/settings/schema";
 
 interface HeroBannerProps {
@@ -73,8 +75,14 @@ export function HeroBanner({ banner }: HeroBannerProps) {
       {slides.some((entry) => entry.imageKey) && (
         <div className="directory-hero-media">
           {slide.imageKey && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={slide.imageKey} alt="" fetchPriority="high" />
+            <Image
+              src={slide.imageKey}
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 48rem) 45vw, 100vw"
+              unoptimized={!canOptimizeImage(slide.imageKey)}
+            />
           )}
         </div>
       )}

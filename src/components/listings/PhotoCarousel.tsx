@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
+import { canOptimizeImage } from "@/lib/images";
 
 interface CarouselPhoto {
   id: string;
@@ -51,19 +53,29 @@ export function PhotoCarousel({ photos, title }: PhotoCarouselProps) {
   return (
     <div className="flex flex-col gap-3">
       <div
-        className="overflow-hidden rounded-[calc(var(--radius)+10px)] bg-[color-mix(in_srgb,var(--color-primary)_8%,white)] shadow-[var(--shadow-soft)]"
+        className="relative aspect-[16/9] overflow-hidden rounded-[calc(var(--radius)+10px)] bg-[color-mix(in_srgb,var(--color-primary)_8%,white)] shadow-[var(--shadow-soft)]"
         onTouchStart={photos.length > 1 ? handleTouchStart : undefined}
         onTouchEnd={photos.length > 1 ? handleTouchEnd : undefined}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        {/* Contained, not cropped: uploads are usually 4:3 and often carry text
+            (flyers, screenshots) that a cover crop would cut off. */}
+        <Image
           src={active.storageKey}
           alt={active.altText ?? title}
-          className="aspect-[16/9] w-full object-cover"
+          fill
+          priority
+          sizes="(min-width: 48rem) 42rem, 100vw"
+          className="object-contain"
+          unoptimized={!canOptimizeImage(active.storageKey)}
         />
       </div>
       {photos.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <p className="text-xs font-semibold text-[var(--color-muted)] tabular-nums" aria-live="polite">
+          Foto {Math.min(activeIndex, photos.length - 1) + 1} de {photos.length}
+        </p>
+      )}
+      {photos.length > 1 && (
+        <div className="photo-strip flex gap-2 overflow-x-auto pb-1">
           {photos.map((photo, index) => (
             <button
               key={photo.id}
@@ -77,11 +89,14 @@ export function PhotoCarousel({ photos, title }: PhotoCarouselProps) {
                   : "border-transparent opacity-70 hover:opacity-100"
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={photo.storageKey}
                 alt=""
+                width={96}
+                height={64}
+                sizes="96px"
                 className="h-16 w-24 object-cover"
+                unoptimized={!canOptimizeImage(photo.storageKey)}
               />
             </button>
           ))}

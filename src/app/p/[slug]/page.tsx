@@ -1,4 +1,4 @@
-import { normalizeContactPhone } from "@/modules/listings/contact-phone";
+import { formatContactPhone, normalizeContactPhone } from "@/modules/listings/contact-phone";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -102,23 +102,23 @@ export default async function ListingPage({ params, searchParams }: ListingPageP
     whatsappDigits && listing.contactWhatsapp
       ? {
           icon: <WhatsappIcon className={iconClass} />,
-          label: "WhatsApp",
-          value: listing.contactWhatsapp,
+          label: "Chamar no WhatsApp",
+          value: formatContactPhone(whatsappDigits),
           href: `https://wa.me/${whatsappDigits}`,
         }
       : null,
     phoneDigits && listing.contactPhone
       ? {
           icon: <PhoneIcon className={iconClass} />,
-          label: "Telefone",
-          value: listing.contactPhone,
+          label: "Ligar",
+          value: formatContactPhone(phoneDigits),
           href: `tel:+${phoneDigits}`,
         }
       : null,
     listing.contactEmail
       ? {
           icon: <MailIcon className={iconClass} />,
-          label: "E-mail",
+          label: "Enviar e-mail",
           value: listing.contactEmail,
           href: `mailto:${listing.contactEmail}`,
         }
@@ -126,7 +126,7 @@ export default async function ListingPage({ params, searchParams }: ListingPageP
     listing.instagram
       ? {
           icon: <InstagramIcon className={iconClass} />,
-          label: "Instagram",
+          label: "Ver no Instagram",
           value: `@${listing.instagram}`,
           href: instagramProfileUrl(listing.instagram),
         }
@@ -134,8 +134,8 @@ export default async function ListingPage({ params, searchParams }: ListingPageP
     listing.websiteUrl
       ? {
           icon: <WebsiteIcon className={iconClass} />,
-          label: "Site",
-          value: listing.websiteUrl,
+          label: "Abrir site",
+          value: listing.websiteUrl.replace(/^https?:\/\//i, "").replace(/\/$/, ""),
           href: listing.websiteUrl,
         }
       : null,
@@ -146,9 +146,9 @@ export default async function ListingPage({ params, searchParams }: ListingPageP
 
   return (
     <article className="site-frame listing-profile">
-      <nav className="mb-5 text-sm font-semibold text-[var(--color-muted)]">
+      <nav aria-label="Você está em" className="mb-5 text-sm font-semibold text-[var(--color-muted)]">
         <Link href="/" className="hover:text-[var(--color-primary)]">Início</Link>
-        {" / "}
+        <span aria-hidden="true"> / </span>
         <Link href={`/?category=${listing.category.slug}#listagens`} className="hover:text-[var(--color-primary)]">
           {listing.category.name}
         </Link>
@@ -186,10 +186,15 @@ export default async function ListingPage({ params, searchParams }: ListingPageP
               <p className="text-[var(--color-muted)]">Nenhum contato informado.</p>
             )}
           </div>
+          {/* Curation is the product: say it where trust is decided, without
+              claiming more than an admin review. */}
+          <p className="mt-4 text-xs leading-5 text-[var(--color-muted)]">
+            Anúncio revisado pela administração da rede antes de ir ao ar. O contato e a contratação são feitos direto com o profissional.
+          </p>
         </aside>
         {listing.photos.length > 0 && <PhotoCarousel photos={listing.photos} title={listing.title} />}
         <section aria-label="Descrição" className="min-w-0">
-          <h2 className="mb-3 text-lg font-bold tracking-tight">Sobre o profissional</h2>
+          <h2 className="mb-3 text-lg font-bold tracking-tight">Sobre</h2>
           <p className="whitespace-pre-line leading-8 text-[var(--color-muted)]">
             {listing.description}
           </p>

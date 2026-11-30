@@ -1,4 +1,6 @@
 import type { BrandingConfig } from "@/modules/settings/schema";
+import Image from "next/image";
+import { canOptimizeImage } from "@/lib/images";
 
 interface MemberCardProps {
   name: string;
@@ -34,8 +36,13 @@ export function MemberCard({ name, branding, reviewsEnabled, isActive, compact =
         compact ? "aspect-[16/7] rounded-[calc(var(--radius)+8px)] p-5" : "aspect-[13/8] rounded-[calc(var(--radius)+14px)] p-8"
       } ${isActive ? "member-card--active" : ""}`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={CARD_ART} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-[70%_50%]" />
+      <Image
+        src={CARD_ART}
+        alt=""
+        fill
+        sizes={compact ? "100vw" : "(min-width: 64rem) 28rem, 100vw"}
+        className="-z-20 object-cover object-[70%_50%]"
+      />
       {/* The art is drawn in the default navy and gold. Re-colour it from the
           theme across the whole card, so a re-branded site gets a card in its
           own primary: the art keeps its light, the theme supplies the hue. */}
@@ -44,8 +51,14 @@ export function MemberCard({ name, branding, reviewsEnabled, isActive, compact =
 
       <div className="flex items-center gap-3">
         {branding.logoKey ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={branding.logoKey} alt="" className={compact ? "h-8 w-8 object-contain" : "h-10 w-10 object-contain"} />
+          <Image
+            src={branding.logoKey}
+            alt=""
+            width={40}
+            height={40}
+            className={compact ? "h-8 w-8 object-contain" : "h-10 w-10 object-contain"}
+            unoptimized={!canOptimizeImage(branding.logoKey)}
+          />
         ) : (
           <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-[var(--color-accent)] text-sm font-bold">
             {branding.siteName.charAt(0)}

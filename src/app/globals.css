@@ -9,8 +9,14 @@
   --color-text: #0F1E40;
   --radius: 10px;
   --color-panel: color-mix(in srgb, var(--color-surface) 54%, white);
-  --color-muted: color-mix(in srgb, var(--color-text) 62%, white);
+  /* 68% ink keeps secondary text above 4.5:1 on any light surface an admin
+     picks (62% measured 4.42:1 on the live #F4F7FF ground). */
+  --color-muted: color-mix(in srgb, var(--color-text) 68%, white);
   --color-line: color-mix(in srgb, var(--color-text) 19%, transparent);
+  /* Field outlines must reach 3:1 against white (WCAG 1.4.11); hairlines don't. */
+  --color-field-line: color-mix(in srgb, var(--color-text) 48%, transparent);
+  /* Gold focus ring darkened toward ink so it clears 3:1 on light grounds. */
+  --color-focus: color-mix(in srgb, var(--color-accent) 55%, var(--color-text));
   --shadow-soft: 0 18px 55px color-mix(in srgb, var(--color-primary) 13%, transparent);
   --shadow-card: 0 10px 30px color-mix(in srgb, var(--color-text) 9%, transparent);
 }
@@ -42,9 +48,23 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--color-accent) 64%, white);
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
+
+/* Keyboard users skip the header and search on every page. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 50;
+  border-radius: var(--radius);
+  background: var(--color-text);
+  color: white;
+  padding: .625rem 1rem;
+  font-weight: 650;
+}
+.skip-link:focus { top: 1rem; }
 
 .card-surface {
   border: 1px solid var(--color-line);
@@ -119,7 +139,7 @@ body {
 .site-field {
   min-width: 0;
   min-height: 2.75rem;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-field-line);
   border-radius: var(--radius);
   background: white;
   padding: .625rem .75rem;
@@ -141,24 +161,28 @@ body {
 .hero-slide > a { margin-top: .375rem; }
 .directory-hero-media { position: relative; aspect-ratio: 2.4; overflow: hidden; background: var(--color-primary); }
 .directory-hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero-controls { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; color: var(--color-muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.hero-controls { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; color: var(--color-muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
 .hero-controls button { display: grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; border-radius: var(--radius); }
 .hero-controls button:hover { background: var(--color-panel); color: var(--color-text); }
 .hero-controls svg { width: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .hero-controls .hero-pause { padding-inline: .5rem; }
 .directory-section { padding-top: clamp(1.25rem, 3vw, 2.5rem); }
+/* Flex with wrap, not a fixed grid: with large text on a phone the button drops
+   under the field instead of squeezing it to nothing. */
 .directory-search {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: .625rem;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-field-line);
   border-radius: var(--radius);
   padding: .375rem;
   background: white;
 }
-.directory-search svg { width: 1.25rem; margin-left: .375rem; color: var(--color-muted); }
-.directory-search input { width: 100%; min-height: 2.75rem; }
+.directory-search svg { flex: none; width: 1.25rem; margin-left: .375rem; color: var(--color-muted); }
+.directory-search input { flex: 1 1 9rem; min-width: 0; min-height: 2.75rem; }
+.directory-search button { flex: 1 0 auto; }
+@media (min-width: 30rem) { .directory-search button { flex-grow: 0; } }
 .directory-search input::placeholder { color: var(--color-muted); }
 .directory-layout { display: grid; gap: 1.75rem; margin-top: 2rem; }
 .directory-categories h2 { margin-bottom: .5rem; font-size: .875rem; font-weight: 700; }
@@ -166,12 +190,14 @@ body {
 .directory-categories a { display: block; padding: .625rem .75rem; border: 1px solid var(--color-line); border-radius: var(--radius); font-size: .875rem; overflow-wrap: anywhere; }
 .directory-categories a:hover, .directory-categories a[aria-current] { background: var(--color-panel); color: var(--color-text); }
 .directory-categories a[aria-current] { font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
-.directory-results { display: grid; gap: 1.375rem; margin-top: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.75rem), 1fr)); }
+/* auto-fill keeps empty tracks, so one or two listings stay card-sized instead
+   of stretching across the frame while the directory is young. */
+.directory-results { display: grid; gap: 1.375rem; margin-top: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.75rem), 1fr)); }
 .directory-empty { margin-top: 1rem; border-block: 1px solid var(--color-line); padding: 1.75rem 0; color: var(--color-muted); overflow-wrap: anywhere; }
 .listing-preview { display: flex; flex-direction: column; min-width: 0; border-top: 1px solid var(--color-line); padding-top: .75rem; }
 .listing-preview:hover h3 { text-decoration: underline; text-underline-offset: .18em; }
 .listing-preview h3 { font: 400 1.625rem/1.12 var(--font-display); overflow-wrap: anywhere; }
-.listing-preview-media { aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); background: var(--color-panel); }
+.listing-preview-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); background: var(--color-panel); }
 .listing-preview-media img { width: 100%; height: 100%; object-fit: cover; }
 .listing-profile { padding-block: 2rem; }
 .listing-profile-grid { display: grid; align-items: start; gap: 2rem; }
@@ -288,3 +314,9 @@ body {
 }
 .password-toggle:hover { color: var(--color-text); }
 .password-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+
+/* "Mais categorias": a full 44px tap target. */
+.directory-categories summary { display: flex; align-items: center; min-height: 2.75rem; }
+
+/* Thumbnail strip: fade the right edge so an overflowing row reads as scrollable. */
+.photo-strip { mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent); padding-right: 2rem; }

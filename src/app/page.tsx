@@ -95,7 +95,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   const { reviewsEnabled } = config.features;
 
-  const hasBanner = config.banner.enabled && config.banner.slides.length > 0;
+  // The banner introduces the directory. Once the visitor has searched,
+  // filtered or paged, it only pushes their results below the fold.
+  const isBrowsing = Boolean(query.q || query.category || query.page > 1);
+  const hasBanner = !isBrowsing && config.banner.enabled && config.banner.slides.length > 0;
   const ResultsHeading = hasBanner ? "h2" : "h1";
 
   return (

@@ -42,8 +42,9 @@ export default async function RootLayout({
       style={themeVars}
     >
       <body className="min-h-full flex flex-col">
+        <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
         <SiteHeader branding={config.branding} user={user} />
-        <main className="flex-1">{children}</main>
+        <main id="conteudo" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
         <SiteFooter branding={config.branding} />
       </body>
     </html>
