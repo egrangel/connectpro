@@ -50,9 +50,9 @@ export function PhotoUploadForm({ listingId, remaining, variant = "admin" }: Pho
             (proporção 4:3) — mínimo de {PHOTO_MIN_WIDTH} × {PHOTO_MIN_HEIGHT} px.
           </li>
           <li>
-            A mesma foto é cortada em <strong>4:3</strong> nos cards da busca e em{" "}
-            <strong>16:9</strong> na página do anúncio: deixe o assunto centralizado
-            e evite texto perto das bordas.
+            A foto aparece em <strong>4:3</strong> nos cards da busca e na página do
+            anúncio. Fotos em outra proporção são cortadas nos cards: deixe o assunto
+            centralizado e evite texto perto das bordas.
           </li>
           <li>
             Fotos deitadas (horizontais) funcionam melhor que fotos em pé; a primeira

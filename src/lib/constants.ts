@@ -44,9 +44,9 @@ export const MAX_PHOTO_SIZE_BYTES = 10 * 1024 * 1024;
 // unsaveable, and the admin textarea shares this bound with the schema.
 export const TERMS_TEXT_MAX_LENGTH = 20000;
 
-// Photo guidance shown on the upload form. The same image is cropped to 4:3 on
-// the listing cards and 16:9 on the listing page (both object-cover), so the
-// recommendation is a 4:3 source wide enough to stay sharp in the wider crop.
+// Photo guidance shown on the upload form. Cards crop to 4:3 (object-cover) and
+// the listing page shows a 4:3 frame (object-contain), so a 4:3 source fills
+// both; the size keeps it sharp on large screens.
 export const PHOTO_RECOMMENDED_WIDTH = 1600;
 export const PHOTO_RECOMMENDED_HEIGHT = 1200;
 export const PHOTO_MIN_WIDTH = 1200;

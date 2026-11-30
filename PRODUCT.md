@@ -31,7 +31,7 @@ A small, local, curated directory instead of an open marketplace. Every listing 
 
 - Public: home with configurable hero slides, search, category chips, sort options and a paginated card grid, with all filter state in the URL. Listing page (`/p/[slug]`) with photo carousel, description, contact block, rating summary with distribution, reviews and the review form.
 - Accounts: register (always role USER, with a mandatory consent agreement), login, password reset by email.
-- Author portal (`/my-listings`): create and edit own listings as drafts, upload photos (limit configurable, 1–20, default 10; 4:3 source recommended, cropped 4:3 on cards and 16:9 on the listing page).
+- Author portal (`/my-listings`): create and edit own listings as drafts, upload photos (limit configurable, 1–20, default 10; 4:3 source recommended, cropped 4:3 on cards, shown whole in a 4:3 frame on the listing page).
 - Admin (`/admin`): dashboard, listings, categories, review moderation, reports (most-searched terms) and settings.
 - Listing statuses: DRAFT, PUBLISHED, ARCHIVED. Only admins publish.
 - Stack: Next.js 16 App Router, Tailwind CSS 4, Prisma on Neon Postgres, Vercel Blob for photos, Resend for email, deployed on Vercel.

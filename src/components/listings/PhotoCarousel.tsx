@@ -53,12 +53,13 @@ export function PhotoCarousel({ photos, title }: PhotoCarouselProps) {
   return (
     <div className="flex flex-col gap-3">
       <div
-        className="relative aspect-[16/9] overflow-hidden rounded-[calc(var(--radius)+10px)] bg-[color-mix(in_srgb,var(--color-primary)_8%,white)] shadow-[var(--shadow-soft)]"
+        className="relative aspect-[4/3] overflow-hidden rounded-[calc(var(--radius)+10px)] bg-[color-mix(in_srgb,var(--color-primary)_8%,white)] shadow-[var(--shadow-soft)]"
         onTouchStart={photos.length > 1 ? handleTouchStart : undefined}
         onTouchEnd={photos.length > 1 ? handleTouchEnd : undefined}
       >
-        {/* Contained, not cropped: uploads are usually 4:3 and often carry text
-            (flyers, screenshots) that a cover crop would cut off. */}
+        {/* 4:3 frame, the recommended upload ratio, so the photo fills it; any
+            other ratio is contained (not cropped), since uploads often carry
+            text (flyers, screenshots) that a cover crop would cut off. */}
         <Image
           src={active.storageKey}
           alt={active.altText ?? title}
