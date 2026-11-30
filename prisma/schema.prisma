@@ -4,7 +4,10 @@
 // SQLite setup, so no data-shape migration was needed for the provider swap.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // One SQL statement per query with includes (LATERAL joins) instead of one
+  // per relation: each statement is a round trip to Neon.
+  previewFeatures = ["relationJoins"]
 }
 
 // `url` is Neon's pooled endpoint (PgBouncer) — right for the app's short,

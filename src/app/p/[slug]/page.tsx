@@ -79,13 +79,13 @@ function ContactRow({ icon, label, value, href }: ContactRowProps) {
 export default async function ListingPage({ params, searchParams }: ListingPageProps) {
   const [{ slug }, { reviewError: rawReviewError }] = await Promise.all([params, searchParams]);
   const reviewError = resolveReviewError(rawReviewError) ?? undefined;
-  const listing = await getPublishedListingBySlug(slug);
-  if (!listing) notFound();
-
-  const [user, { reviewsEnabled }] = await Promise.all([
+  // Independent reads go out together: each one is a database round trip.
+  const [listing, user, { reviewsEnabled }] = await Promise.all([
+    getPublishedListingBySlug(slug),
     getCurrentUser(),
     getSiteFeatures(),
   ]);
+  if (!listing) notFound();
   // With the review system off, skip the queries entirely — nothing renders.
   const [reviews, ownReview] = await Promise.all([
     reviewsEnabled ? getVisibleReviews(listing.id) : Promise.resolve<VisibleReview[]>([]),

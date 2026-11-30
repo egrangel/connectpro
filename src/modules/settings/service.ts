@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import {
   bannerSchema,
@@ -57,8 +58,12 @@ function getConfiguredBanner(json: string): BannerConfig {
   };
 }
 
-/** Reads the singleton settings row, falling back to defaults per section. */
-export async function getSiteConfig(): Promise<SiteConfig> {
+/**
+ * Reads the singleton settings row, falling back to defaults per section.
+ * Memoized per request: metadata, the root layout and the page all ask for it,
+ * and each extra read is a database round trip.
+ */
+export const getSiteConfig = cache(async function getSiteConfig(): Promise<SiteConfig> {
   const row = await prisma.siteSettings.findUnique({ where: { id: 1 } });
   if (!row) {
     return {
@@ -76,7 +81,7 @@ export async function getSiteConfig(): Promise<SiteConfig> {
     features: parseOrDefault(row.featuresJson, featuresSchema, DEFAULT_FEATURES),
     terms: parseOrDefault(row.termsJson, termsSchema, DEFAULT_TERMS),
   };
-}
+});
 
 /**
  * The consent agreement alone — the registration page needs nothing else, and
@@ -84,22 +89,12 @@ export async function getSiteConfig(): Promise<SiteConfig> {
  * default text rather than showing an empty agreement.
  */
 export async function getConsentTerms(): Promise<TermsConfig> {
-  const row = await prisma.siteSettings.findUnique({
-    where: { id: 1 },
-    select: { termsJson: true },
-  });
-  if (!row) return DEFAULT_TERMS;
-  return parseOrDefault(row.termsJson, termsSchema, DEFAULT_TERMS);
+  return (await getSiteConfig()).terms;
 }
 
-/** Feature flags only — cheaper than getSiteConfig for pages that just gate UI. */
+/** Feature flags only. Shares the request-memoized settings read. */
 export async function getSiteFeatures(): Promise<FeaturesConfig> {
-  const row = await prisma.siteSettings.findUnique({
-    where: { id: 1 },
-    select: { featuresJson: true },
-  });
-  if (!row) return DEFAULT_FEATURES;
-  return parseOrDefault(row.featuresJson, featuresSchema, DEFAULT_FEATURES);
+  return (await getSiteConfig()).features;
 }
 
 export async function updateSiteConfig(config: {

@@ -257,3 +257,17 @@ body {
   }
   .admin-listing-table td[data-label]::before { content: attr(data-label) ": "; color: #475569; }
 }
+
+/* Route loading skeleton (src/components/site/RouteLoading.tsx). */
+.route-loading { display: grid; gap: .875rem; padding-bottom: 2rem; }
+.route-loading-bar {
+  height: .875rem;
+  border-radius: var(--radius, .375rem);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  animation: route-loading-pulse 1.2s ease-in-out infinite;
+}
+.route-loading-title { width: 38%; height: 1.75rem; margin-bottom: .5rem; }
+@keyframes route-loading-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .route-loading-bar { animation: none; }
+}

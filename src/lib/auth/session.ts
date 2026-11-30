@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import {
@@ -42,8 +43,12 @@ export async function destroySession(): Promise<void> {
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
 
-/** Returns the logged-in user or null. Safe to call from any server context. */
-export async function getCurrentUser(): Promise<SessionUser | null> {
+/**
+ * Returns the logged-in user or null. Safe to call from any server context.
+ * Memoized per request so the root layout, nested layouts and pages share one
+ * session lookup.
+ */
+export const getCurrentUser = cache(async function getCurrentUser(): Promise<SessionUser | null> {
   const cookieStore = await cookies();
   const sessionId = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!sessionId) return null;
@@ -63,7 +68,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     displayName: user.displayName,
     role: user.role as Role,
   };
-}
+});
 
 /** Authoritative admin gate — every admin page/action must call this. */
 export async function requireAdmin(): Promise<SessionUser> {

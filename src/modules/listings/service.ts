@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { LISTING_STATUS, LISTINGS_PAGE_SIZE } from "@/lib/constants";
 import { slugify, toSearchText } from "@/lib/text";
@@ -26,7 +27,7 @@ async function searchPublishedListingsByRating(
   query: ListingQuery,
   where: Prisma.ListingWhereInput,
 ): Promise<PublicListingPage> {
-  const [total, ranked] = await prisma.$transaction([
+  const [total, ranked] = await Promise.all([
     prisma.listing.count({ where }),
     prisma.listing.findMany({
       where,
@@ -74,7 +75,7 @@ export async function searchPublishedListings(
     return searchPublishedListingsByRating(query, where);
   }
 
-  const [total, items] = await prisma.$transaction([
+  const [total, items] = await Promise.all([
     prisma.listing.count({ where }),
     prisma.listing.findMany({
       where,
@@ -93,14 +94,15 @@ export async function searchPublishedListings(
   };
 }
 
-export async function getPublishedListingBySlug(
+/** Memoized per request: generateMetadata and the page both read it. */
+export const getPublishedListingBySlug = cache(async function getPublishedListingBySlug(
   slug: string,
 ): Promise<PublicListing | null> {
   return prisma.listing.findFirst({
     where: { slug, status: LISTING_STATUS.PUBLISHED },
     include: publicListingInclude,
   });
-}
+});
 
 // ---------- Admin operations ----------
 

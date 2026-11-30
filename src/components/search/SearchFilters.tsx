@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import type { Category } from "@prisma/client";
 import type { ListingQuery } from "@/modules/listings/schema";
@@ -17,11 +18,15 @@ function buildHref(query: ListingQuery, overrides: Partial<ListingQuery>): strin
   return qs ? `/?${qs}#listagens` : "/#listagens";
 }
 
-/** Search + filters as GET form and links: state lives in the URL. */
+/**
+ * Search + filters as a GET form and links: state lives in the URL. `next/form`
+ * submits through the client router (no full page reload) and still works
+ * without JavaScript.
+ */
 export function DirectorySearch({ query }: Pick<SearchFiltersProps, "query">) {
 
   return (
-    <form action="/#listagens" method="get" role="search" className="directory-search">
+    <Form action="/#listagens" role="search" className="directory-search">
         {query.category && <input type="hidden" name="category" value={query.category} />}
         {query.sort !== "recent" && <input type="hidden" name="sort" value={query.sort} />}
         <label className="sr-only" htmlFor="search-listings">Buscar profissionais</label>
@@ -41,7 +46,7 @@ export function DirectorySearch({ query }: Pick<SearchFiltersProps, "query">) {
         >
           Buscar
         </button>
-    </form>
+    </Form>
   );
 }
 
