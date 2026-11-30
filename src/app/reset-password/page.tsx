@@ -7,6 +7,7 @@ import { isResetTokenFormat } from "@/lib/auth/reset-token";
 import { AuthErrorBanner } from "@/components/auth/AuthErrorBanner";
 import { resetPasswordAction } from "@/modules/auth/actions";
 import { resolveAuthError } from "@/modules/auth/auth-errors";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export const metadata: Metadata = { title: "Nova senha" };
 
@@ -39,8 +40,7 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
             <input type="hidden" name="token" value={token} />
             <label className="flex flex-col gap-1.5 text-sm font-bold">
               Nova senha
-              <input
-                type="password"
+              <PasswordInput
                 name="password"
                 required
                 minLength={8}
@@ -50,8 +50,7 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-bold">
               Confirmar nova senha
-              <input
-                type="password"
+              <PasswordInput
                 name="passwordConfirm"
                 required
                 minLength={8}

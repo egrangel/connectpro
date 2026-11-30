@@ -10,6 +10,7 @@ import { MemberCard } from "@/components/auth/MemberCard";
 import { AuthErrorBanner } from "@/components/auth/AuthErrorBanner";
 import type { AuthError } from "@/modules/auth/auth-errors";
 import type { BrandingConfig } from "@/modules/settings/schema";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 interface RegisterFormProps {
   action: (formData: FormData) => Promise<void>;
@@ -118,8 +119,7 @@ export function RegisterForm({ action, termsText, branding, reviewsEnabled, erro
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-bold">
           Senha
-          <input
-            type="password"
+          <PasswordInput
             name="password"
             required
             minLength={PASSWORD_MIN_LENGTH}

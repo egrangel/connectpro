@@ -5,6 +5,7 @@ import { inputClass, primaryButtonClass } from "@/components/ui/form-classes";
 import { requireUser } from "@/lib/auth/session";
 import { changePasswordAction } from "@/modules/auth/actions";
 import { resolveAuthError } from "@/modules/auth/auth-errors";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export const metadata: Metadata = { title: "Minha conta" };
 
@@ -47,8 +48,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         <input type="hidden" name="username" autoComplete="username" value={user.email} />
         <label className={labelClass}>
           Senha atual
-          <input
-            type="password"
+          <PasswordInput
             name="currentPassword"
             required
             autoComplete="current-password"
@@ -57,8 +57,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         </label>
         <label className={labelClass}>
           Nova senha
-          <input
-            type="password"
+          <PasswordInput
             name="password"
             required
             minLength={8}
@@ -69,8 +68,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         </label>
         <label className={labelClass}>
           Confirmar nova senha
-          <input
-            type="password"
+          <PasswordInput
             name="passwordConfirm"
             required
             minLength={8}

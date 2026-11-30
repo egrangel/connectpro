@@ -7,6 +7,7 @@ import { loginAction } from "@/modules/auth/actions";
 import { resolveAuthError } from "@/modules/auth/auth-errors";
 import { authHref, type LoginState } from "@/modules/auth/destination";
 import { AuthErrorBanner } from "./AuthErrorBanner";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 const initialState: LoginState = {};
 
@@ -34,9 +35,8 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
               Esqueci minha senha
             </Link>
           </div>
-          <input
+          <PasswordInput
             id="login-password"
-            type="password"
             name="password"
             required
             autoComplete="current-password"

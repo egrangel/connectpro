@@ -271,3 +271,20 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .route-loading-bar { animation: none; }
 }
+
+/* Password field with show/hide toggle (src/components/ui/PasswordInput.tsx). */
+.password-field { position: relative; display: flex; flex-direction: column; }
+.password-field > input { width: 100%; padding-right: 3rem; }
+.password-toggle {
+  position: absolute;
+  inset-block: 0;
+  right: .25rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  color: var(--color-muted);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.password-toggle:hover { color: var(--color-text); }
+.password-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
