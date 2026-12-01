@@ -46,12 +46,10 @@ interface ContactRowProps {
   label: string;
   value: string;
   href: string;
+  primary?: boolean;
 }
 
-const contactRowClass =
-  "group flex items-center gap-3 rounded-[var(--radius)] border border-[var(--color-line)] bg-white/72 p-3 transition hover:border-[var(--color-primary)] hover:bg-white";
-
-function ContactRow({ icon, label, value, href }: ContactRowProps) {
+function ContactRow({ icon, label, value, href, primary }: ContactRowProps) {
   // Web links leave the site, so they open in a new tab — losing the listing to
   // web.whatsapp.com is how people lose the professional they just found.
   // tel: and mailto: hand off to an app instead of navigating, and a new tab
@@ -61,17 +59,13 @@ function ContactRow({ icon, label, value, href }: ContactRowProps) {
   return (
     <a
       href={href}
-      className={contactRowClass}
+      className={primary ? "contact-row contact-row-primary" : "contact-row"}
       {...(opensInNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
-      <span className="shrink-0 text-[var(--color-primary)]">{icon}</span>
+      <span className="shrink-0">{icon}</span>
       <span className="min-w-0">
-        <span className="block text-xs font-bold uppercase text-[var(--color-muted)]">
-          {label}
-        </span>
-        <span className="block truncate font-bold text-[var(--color-primary)] group-hover:underline">
-          {value}
-        </span>
+        <span className="contact-row-label">{label}</span>
+        <span className="contact-row-value">{value}</span>
       </span>
     </a>
   );
@@ -155,26 +149,22 @@ export default async function ListingPage({ params, searchParams }: ListingPageP
         </Link>
       </nav>
 
-      <header className="mb-8 border-b border-[var(--color-line)] pb-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="display-title mt-3">{listing.title}</h1>
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-[var(--color-muted)]">
-              <ReviewedSeal size="full" />
-              <span className="font-semibold">{listing.category.name}</span>
-              {listing.city && <span className="font-semibold">{listing.city}</span>}
-              {reviewsEnabled && (
-                <span className="flex items-center gap-1.5 font-semibold">
-                  <StarRating value={listing.ratingAvg} />
-                  {listing.ratingCount > 0
-                    ? `${listing.ratingAvg.toFixed(1)} · ${listing.ratingCount} ${
-                        listing.ratingCount === 1 ? "avaliação" : "avaliações"
-                      }`
-                    : "Sem avaliações ainda"}
-                </span>
-              )}
-            </div>
-          </div>
+      <header className="listing-profile-heading">
+        <h1 className="display-title">{listing.title}</h1>
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-[var(--color-muted)]">
+          <ReviewedSeal size="full" />
+          <span className="font-semibold">{listing.category.name}</span>
+          {listing.city && <span className="font-semibold">{listing.city}</span>}
+          {reviewsEnabled && (
+            <span className="flex items-center gap-1.5 font-semibold">
+              <StarRating value={listing.ratingAvg} />
+              {listing.ratingCount > 0
+                ? `${listing.ratingAvg.toFixed(1)} · ${listing.ratingCount} ${
+                    listing.ratingCount === 1 ? "avaliação" : "avaliações"
+                  }`
+                : "Sem avaliações ainda"}
+            </span>
+          )}
         </div>
       </header>
 
@@ -182,8 +172,8 @@ export default async function ListingPage({ params, searchParams }: ListingPageP
         <aside className="listing-contact">
           <h2 className="mb-4 text-lg font-bold tracking-tight">Contato</h2>
           <div className="flex flex-col gap-3 text-sm">
-            {contacts.map((contact) => (
-              <ContactRow key={contact.label} {...contact} />
+            {contacts.map((contact, index) => (
+              <ContactRow key={contact.label} {...contact} primary={index === 0} />
             ))}
             {contacts.length === 0 && (
               <p className="text-[var(--color-muted)]">Nenhum contato informado.</p>
@@ -194,29 +184,29 @@ export default async function ListingPage({ params, searchParams }: ListingPageP
             O contato e a contratação são feitos direto com o profissional.
           </p>
         </aside>
-        {listing.photos.length > 0 && <PhotoCarousel photos={listing.photos} title={listing.title} />}
-        <section aria-label="Descrição" className="min-w-0">
-          <h2 className="mb-3 text-lg font-bold tracking-tight">Sobre</h2>
-          <p className="whitespace-pre-line leading-8 text-[var(--color-muted)]">
-            {listing.description}
-          </p>
-        </section>
-
+        <div className="listing-profile-body">
+          {listing.photos.length > 0 && <PhotoCarousel photos={listing.photos} title={listing.title} />}
+          <section aria-label="Descrição" className={listing.photos.length ? "mt-8" : undefined}>
+            <h2 className="mb-3 text-lg font-bold tracking-tight">Sobre</h2>
+            <p className="whitespace-pre-line wrap-anywhere leading-8 text-[var(--color-muted)]">
+              {listing.description}
+            </p>
+          </section>
+          {reviewsEnabled && (
+            <ReviewsSection
+              listingId={listing.id}
+              listingSlug={listing.slug}
+              ratingAvg={listing.ratingAvg}
+              ratingCount={listing.ratingCount}
+              reviews={reviews}
+              ownRating={ownReview?.rating ?? 0}
+              ownComment={ownReview?.comment ?? ""}
+              currentUserId={user?.id ?? null}
+              error={reviewError}
+            />
+          )}
+        </div>
       </div>
-
-      {reviewsEnabled && (
-        <ReviewsSection
-          listingId={listing.id}
-          listingSlug={listing.slug}
-          ratingAvg={listing.ratingAvg}
-          ratingCount={listing.ratingCount}
-          reviews={reviews}
-          ownRating={ownReview?.rating ?? 0}
-          ownComment={ownReview?.comment ?? ""}
-          currentUserId={user?.id ?? null}
-          error={reviewError}
-        />
-      )}
     </article>
   );
 }

@@ -2,7 +2,7 @@ import { authHref } from "@/modules/auth/destination";
 import Link from "next/link";
 import { after } from "next/server";
 import { HeroBanner } from "@/components/site/HeroBanner";
-import { CategoryIndex, DirectoryCategories, DirectorySearch, SortOptions } from "@/components/search/SearchFilters";
+import { DirectoryCategories, DirectorySearch, SortOptions } from "@/components/search/SearchFilters";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { searchTerms } from "@/lib/text";
 import { countPublishedByCategory, listActiveCategories } from "@/modules/categories/service";
@@ -92,7 +92,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   // Searching, filtering or paging: the visitor is past the introduction, so
   // the page leads with the search and the results.
-  const isBrowsing = Boolean(query.q || query.category || query.page > 1);
+  const isBrowsing = Boolean(query.q || query.category || query.sort !== "recent" || query.page > 1);
 
   const [config, categories, results, categoryCounts] = await Promise.all([
     getSiteConfig(),
@@ -116,22 +116,27 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <>
-      {isBrowsing || !categoryCounts ? (
-        <div className="site-frame directory-entry">
-          <p className="mb-2 text-sm text-[var(--color-muted)]">Os anúncios passam por revisão antes de entrar no diretório.</p>
-          <DirectorySearch query={query} />
-        </div>
-      ) : (
-        <section className="site-frame directory-opening" aria-labelledby="opening-title">
-          <div className="directory-opening-copy">
-            <h1 id="opening-title" className="display-title">Quem da nossa rede pode te ajudar?</h1>
-            <p>
-              Profissionais e serviços de quem caminha com a gente. Cada anúncio é revisado pela
-              administração da rede antes de ir ao ar, e o contato é direto com a pessoa.
-            </p>
-            <DirectorySearch query={query} />
+      {!isBrowsing && (
+        <section className="directory-opening" aria-labelledby="opening-title">
+          <div className="site-frame directory-opening-inner">
+            <div className="directory-opening-copy">
+              <h1 id="opening-title" className="display-title">
+                Encontre profissionais<br className="directory-title-break" /> da nossa rede.
+              </h1>
+              <p>
+                Serviços da nossa comunidade, com anúncios revisados pela administração
+                e contato direto com quem faz.
+              </p>
+              <DirectorySearch query={query} />
+            </div>
+            <div className="directory-orbit" aria-hidden="true">
+              <div className="directory-orbit-scene">
+                <span />
+                <span />
+                <span />
+              </div>
+            </div>
           </div>
-          <CategoryIndex categories={categories} counts={categoryCounts} />
         </section>
       )}
       {hasBanner && (
@@ -140,13 +145,20 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
       )}
 
-      <section id="listagens" className="site-frame directory-section">
-        <div className={isBrowsing ? "directory-layout" : undefined}>
-          {isBrowsing && <DirectoryCategories categories={categories} query={query} />}
+      <section id="listagens" className="site-frame directory-section" aria-labelledby="directory-title">
+        {isBrowsing && (
+          <div className="directory-entry">
+            <DirectorySearch key={query.q ?? ""} query={query} />
+          </div>
+        )}
+        <div className="directory-layout">
+          {categories.length > 0 && (
+            <DirectoryCategories categories={categories} query={query} counts={categoryCounts} />
+          )}
           <div className="min-w-0">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="directory-results-heading">
               <div>
-                <ResultsHeading className="section-title">
+                <ResultsHeading id="directory-title" className="section-title">
                   {query.q ? `Resultados para “${query.q}”` : "Profissionais da rede"}
                 </ResultsHeading>
                 <p className="mt-1 text-sm font-semibold text-[var(--color-muted)]">
@@ -156,19 +168,21 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               {reviewsEnabled && results.total > 1 && <SortOptions query={query} />}
             </div>
 
-            {results.items.length === 0 ? (
-              <EmptyResults query={query.q} isFiltered={Boolean(query.q || query.category)} />
-            ) : (
-              <div className="directory-results">
-                {results.items.map((listing) => (
-                  <ListingCard
-                    key={listing.id}
-                    listing={listing}
-                    showRating={reviewsEnabled}
-                  />
-                ))}
-              </div>
-            )}
+            <div className="directory-result-content" key={JSON.stringify(query)}>
+              {results.items.length === 0 ? (
+                <EmptyResults query={query.q} isFiltered={Boolean(query.q || query.category)} />
+              ) : (
+                <div className="directory-results">
+                  {results.items.map((listing) => (
+                    <ListingCard
+                      key={listing.id}
+                      listing={listing}
+                      showRating={reviewsEnabled}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
 
             {results.pageCount > 1 && (
               <nav

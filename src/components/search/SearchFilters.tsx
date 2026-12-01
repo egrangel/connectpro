@@ -6,6 +6,7 @@ import type { ListingQuery } from "@/modules/listings/schema";
 interface SearchFiltersProps {
   categories: Category[];
   query: ListingQuery;
+  counts?: Map<string, number> | null;
 }
 
 function buildHref(query: ListingQuery, overrides: Partial<ListingQuery>): string {
@@ -50,7 +51,7 @@ export function DirectorySearch({ query }: Pick<SearchFiltersProps, "query">) {
   );
 }
 
-export function DirectoryCategories({ categories, query }: SearchFiltersProps) {
+export function DirectoryCategories({ categories, query, counts }: SearchFiltersProps) {
   const firstCategories = categories.slice(0, 3);
   const activeCategory = categories.find((category) => category.slug === query.category);
   if (activeCategory && !firstCategories.includes(activeCategory)) firstCategories.push(activeCategory);
@@ -58,10 +59,16 @@ export function DirectoryCategories({ categories, query }: SearchFiltersProps) {
 
   const categoryLink = (category: Category) => {
     const selected = category.slug === query.category;
+    const count = counts ? counts.get(category.id) ?? 0 : undefined;
     return (
       <li key={category.id}>
         <Link href={buildHref(query, { category: selected ? undefined : category.slug })} aria-current={selected ? "true" : undefined}>
-          {category.name}
+          <span>{category.name}</span>
+          {count !== undefined && (
+            <span className="directory-category-count">
+              {count}<span className="sr-only"> {count === 1 ? "anúncio" : "anúncios"}</span>
+            </span>
+          )}
         </Link>
       </li>
     );
@@ -80,7 +87,7 @@ export function DirectoryCategories({ categories, query }: SearchFiltersProps) {
       </ul>
       {remaining.length > 0 && (
         <details className="mt-2">
-          <summary className="cursor-pointer py-2 text-sm font-semibold">Mais categorias ({remaining.length})</summary>
+          <summary>Mais categorias ({remaining.length})</summary>
           <ul>{remaining.map(categoryLink)}</ul>
         </details>
       )}
@@ -101,7 +108,7 @@ const SORT_OPTIONS = [
  *  without ratings, "Recentes" is the only order left. */
 export function SortOptions({ query }: SortOptionsProps) {
   return (
-    <nav aria-label="Ordenar anúncios" className="flex items-center gap-1 text-sm">
+    <nav aria-label="Ordenar anúncios" className="flex flex-wrap items-center gap-1 text-sm">
       <span className="mr-1 text-[var(--color-muted)]">Ordenar:</span>
       {SORT_OPTIONS.map((option) => {
         const isActive = query.sort === option.value;
@@ -120,38 +127,6 @@ export function SortOptions({ query }: SortOptionsProps) {
           </Link>
         );
       })}
-    </nav>
-  );
-}
-interface CategoryIndexProps {
-  categories: Category[];
-  counts: Map<string, number>;
-}
-
-/**
- * The home's table of contents: every category with how many listings it has,
- * like the index of a community paper. Honest about a young directory: a
- * category with nobody yet says so instead of hiding.
- */
-export function CategoryIndex({ categories, counts }: CategoryIndexProps) {
-  return (
-    <nav className="category-index" aria-labelledby="category-index-heading">
-      <h2 id="category-index-heading">Por categoria</h2>
-      <ol>
-        {categories.map((category) => {
-          const count = counts.get(category.id) ?? 0;
-          return (
-            <li key={category.id}>
-              <Link href={`/?category=${category.slug}#listagens`}>
-                <span className="category-index-name">{category.name}</span>
-                <span className="category-index-count">
-                  {count === 0 ? "ninguém ainda" : count === 1 ? "1 anúncio" : `${count} anúncios`}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
     </nav>
   );
 }

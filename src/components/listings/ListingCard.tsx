@@ -35,8 +35,8 @@ export function ListingCard({ listing, showRating = true }: ListingCardProps) {
           />
         </div>
       )}
-      <div className="flex flex-1 flex-col gap-2 py-3">
-        <p className="text-sm text-[var(--color-muted)]">
+      <div className="listing-preview-body">
+        <p className="listing-preview-meta">
           {listing.category.name}{listing.city && ` · ${listing.city}`}
         </p>
         <h3>
@@ -44,7 +44,7 @@ export function ListingCard({ listing, showRating = true }: ListingCardProps) {
             {listing.title}
           </Link>
         </h3>
-        <p className="line-clamp-2 text-sm leading-6 text-[var(--color-muted)]">{listing.description}</p>
+        <p className="line-clamp-2 text-sm leading-6 wrap-anywhere text-[var(--color-muted)]">{listing.description}</p>
         {showRating && (
           <div className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
             {listing.ratingCount > 0 ? (

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-22T00:18:17.718Z",
+  "generatedAt": "2026-12-01T00:12:53.034Z",
   "title": "Design System: Rede Connect UPP",
   "extensions": {
     "colorMeta": {
@@ -23,7 +23,7 @@
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Editorial display",
+        "displayName": "Directory display",
         "purpose": "Hero and profile titles."
       },
       "title": {
@@ -43,6 +43,16 @@
         "name": "member-card",
         "value": "420ms cubic-bezier(0.16, 1, 0.3, 1)",
         "purpose": "Straightens the member card during name entry."
+      },
+      {
+        "name": "directory-entry",
+        "value": "180ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Eases updated results and profile headings into place."
+      },
+      {
+        "name": "orbit-arrive",
+        "value": "1100ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Turns the three network rings into their resting position."
       }
     ],
     "breakpoints": [
@@ -57,6 +67,10 @@
       {
         "name": "admin-rail",
         "value": "54rem"
+      },
+      {
+        "name": "full-orbit",
+        "value": "64rem"
       }
     ]
   },
@@ -67,7 +81,7 @@
       "refersTo": "button-primary",
       "description": "Navy action for form submissions and hero links.",
       "html": "<button class=\"ds-action\">Buscar</button>",
-      "css": ".ds-action{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;background:color-mix(in srgb,var(--color-primary,#1A3D8A) 73%,black);color:white;border:0;border-radius:var(--radius,10px);min-height:2.75rem;padding:.625rem 1rem;font-size:.875rem;font-weight:650;}.ds-action:hover{background:color-mix(in srgb,var(--color-primary,#1A3D8A) 57%,black)}.ds-action:focus-visible{outline:3px solid color-mix(in srgb,var(--color-accent,#C8880A) 64%,white);outline-offset:3px;}"
+      "css": ".ds-action{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;background:color-mix(in srgb,var(--color-primary,#1A3D8A) 73%,black);color:white;border:0;border-radius:var(--radius,10px);min-height:2.75rem;padding:.625rem 1rem;font-size:.875rem;font-weight:650;}.ds-action:hover{background:color-mix(in srgb,var(--color-primary,#1A3D8A) 57%,black)}.ds-action:focus-visible{outline:3px solid color-mix(in srgb,var(--color-accent,#B8741A) 55%,var(--color-text,#0F1E40));outline-offset:3px;}"
     },
     {
       "name": "Text field",
@@ -75,7 +89,7 @@
       "refersTo": "input",
       "description": "White field with a keyword label and shared focus ring.",
       "html": "<label class=\"ds-field-label\">E-mail<input class=\"ds-field\" type=\"email\" autocomplete=\"email\"></label>",
-      "css": ".ds-field-label{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;display:grid;gap:.375rem;font-size:.875rem;font-weight:700;color:var(--color-text,#0F1E40)}.ds-field{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;min-height:2.75rem;box-sizing:border-box;padding:.625rem .75rem;background:white;border:1px solid color-mix(in srgb,var(--color-text,#0F1E40) 19%,transparent);border-radius:var(--radius,10px);color:var(--color-text,#0F1E40);font-weight:400}.ds-field:focus{border-color:var(--color-primary,#1A3D8A)}.ds-field:focus-visible{outline:3px solid color-mix(in srgb,var(--color-accent,#C8880A) 64%,white);outline-offset:3px;}"
+      "css": ".ds-field-label{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;display:grid;gap:.375rem;font-size:.875rem;font-weight:700;color:var(--color-text,#0F1E40)}.ds-field{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;min-height:2.75rem;box-sizing:border-box;padding:.625rem .75rem;background:white;border:1px solid color-mix(in srgb,var(--color-text,#0F1E40) 48%,transparent);border-radius:var(--radius,10px);color:var(--color-text,#0F1E40);font-weight:400}.ds-field:focus{border-color:var(--color-primary,#1A3D8A)}.ds-field:focus-visible{outline:3px solid color-mix(in srgb,var(--color-accent,#B8741A) 55%,var(--color-text,#0F1E40));outline-offset:3px;}"
     },
     {
       "name": "Directory search",
@@ -83,23 +97,23 @@
       "refersTo": "directory-search",
       "description": "The search entry point above categories and results.",
       "html": "<form class=\"ds-search\" role=\"search\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m16 16 4 4\"/></svg><input type=\"search\" aria-label=\"Buscar profissionais\" placeholder=\"Serviço, nome ou cidade\"><button type=\"submit\">Buscar</button></form>",
-      "css": ".ds-search{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.625rem;padding:.375rem;background:white;border:1px solid color-mix(in srgb,var(--color-text,#0F1E40) 19%,transparent);border-radius:var(--radius,10px)}.ds-search svg{width:1.25rem;margin-left:.375rem}.ds-search input{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;min-height:2.75rem;width:100%;border:0;color:var(--color-text,#0F1E40)}.ds-search button{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;background:color-mix(in srgb,var(--color-primary,#1A3D8A) 73%,black);color:white;border:0;border-radius:var(--radius,10px);min-height:2.75rem;padding:.625rem 1rem;font-size:.875rem;font-weight:650;}.ds-search button:hover{background:color-mix(in srgb,var(--color-primary,#1A3D8A) 57%,black)}.ds-search :focus-visible{outline:3px solid color-mix(in srgb,var(--color-accent,#C8880A) 64%,white);outline-offset:3px;}"
+      "css": ".ds-search{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;display:flex;flex-wrap:wrap;align-items:center;gap:.625rem;padding:.375rem;background:white;border:1px solid color-mix(in srgb,var(--color-text,#0F1E40) 48%,transparent);border-radius:var(--radius,10px)}.ds-search svg{width:1.25rem;margin-left:.375rem}.ds-search input{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;min-height:2.75rem;flex:1 1 9rem;min-width:0;border:0;color:var(--color-text,#0F1E40)}.ds-search button{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;background:color-mix(in srgb,var(--color-primary,#1A3D8A) 73%,black);color:white;border:0;border-radius:var(--radius,10px);min-height:2.75rem;padding:.625rem 1rem;font-size:.875rem;font-weight:650;}.ds-search button:hover{background:color-mix(in srgb,var(--color-primary,#1A3D8A) 57%,black)}.ds-search :focus-visible{outline:3px solid color-mix(in srgb,var(--color-accent,#B8741A) 55%,var(--color-text,#0F1E40));outline-offset:3px;}"
     },
     {
       "name": "Category index",
       "kind": "nav",
       "refersTo": "category-current",
-      "description": "Category navigation uses an underlined active link.",
+      "description": "The current category uses a tinted surface and stronger weight.",
       "html": "<nav class=\"ds-categories\" aria-label=\"Categorias\"><a href=\"#todas\" aria-current=\"true\">Todas as categorias</a><a href=\"#servicos\">Serviços</a></nav>",
-      "css": ".ds-categories{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:.375rem}.ds-categories a{display:block;padding:.625rem .75rem;color:var(--color-text,#0F1E40);border:1px solid color-mix(in srgb,var(--color-text,#0F1E40) 19%,transparent);border-radius:var(--radius,10px);font-size:.875rem;text-decoration:none}.ds-categories a:hover,.ds-categories a[aria-current]{background:color-mix(in srgb,var(--color-surface,#F8F6EF) 54%,white)}.ds-categories a[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:.25em}.ds-categories a:focus-visible{outline:3px solid color-mix(in srgb,var(--color-accent,#C8880A) 64%,white);outline-offset:3px;}@media(min-width:48rem){.ds-categories{display:grid;gap:0;border-top:1px solid color-mix(in srgb,var(--color-text,#0F1E40) 19%,transparent)}.ds-categories a{border:0;border-bottom:1px solid color-mix(in srgb,var(--color-text,#0F1E40) 19%,transparent);border-radius:0;padding-inline:.25rem}}"
+      "css": ".ds-categories{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:.375rem}.ds-categories a{display:flex;align-items:center;min-height:2.75rem;padding:.5rem .75rem;background:white;color:var(--color-text,#0F1E40);border:1px solid color-mix(in srgb,var(--color-text,#0F1E40) 19%,transparent);border-radius:var(--radius,10px);font-size:.875rem;text-decoration:none}.ds-categories a:hover,.ds-categories a[aria-current]{background:color-mix(in srgb,var(--color-primary,#1A3D8A) 8%,white)}.ds-categories a[aria-current]{font-weight:700}.ds-categories a:focus-visible{outline:3px solid color-mix(in srgb,var(--color-accent,#B8741A) 55%,var(--color-text,#0F1E40));outline-offset:3px;}@media(min-width:48rem){.ds-categories{display:grid}}"
     },
     {
       "name": "Listing preview",
       "kind": "card",
       "refersTo": "listing-preview",
-      "description": "A ruled result with an editorial title and optional media.",
+      "description": "A white result card with a bold title and optional photo.",
       "html": "<a href=\"#perfil\" class=\"ds-listing\"><p>Serviços</p><h3>Nome do profissional</h3><p>Descrição do serviço.</p></a>",
-      "css": ".ds-listing{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;display:block;border-top:1px solid color-mix(in srgb,var(--color-text,#0F1E40) 19%,transparent);padding-top:.75rem;color:var(--color-text,#0F1E40);text-decoration:none}.ds-listing h3{margin:.5rem 0;font:400 1.625rem/1.12 Georgia,\"Times New Roman\",serif}.ds-listing:hover h3{text-decoration:underline;text-underline-offset:.18em}.ds-listing p{margin:.5rem 0;font-size:.875rem;color:color-mix(in srgb,var(--color-text,#0F1E40) 62%,white)}.ds-listing:focus-visible{outline:3px solid color-mix(in srgb,var(--color-accent,#C8880A) 64%,white);outline-offset:3px;}"
+      "css": ".ds-listing{font-family:var(--font-geist-sans,Geist),system-ui,sans-serif;display:block;background:white;border:1px solid color-mix(in srgb,var(--color-text,#0F1E40) 19%,transparent);padding:1rem;border-radius:var(--radius,10px);color:var(--color-text,#0F1E40);text-decoration:none}.ds-listing h3{margin:.5rem 0;font-size:1.375rem;font-weight:700;line-height:1.17;letter-spacing:-.03em}.ds-listing:hover h3{text-decoration:underline;text-underline-offset:.18em}.ds-listing p{margin:.5rem 0;font-size:.875rem;color:color-mix(in srgb,var(--color-text,#0F1E40) 68%,white)}.ds-listing:focus-visible{outline:3px solid color-mix(in srgb,var(--color-accent,#B8741A) 55%,var(--color-text,#0F1E40));outline-offset:3px;}"
     },
     {
       "name": "Admin navigation",
@@ -111,11 +125,11 @@
     }
   ],
   "narrative": {
-    "northStar": "The local directory",
-    "overview": "Warm paper, Georgia headlines and thin rules organize the directory. Search leads into a category index, and profiles place contact methods near the top. The slate admin workspace accompanies runtime public theming.",
+    "northStar": "Find someone in the network",
+    "overview": "A high-contrast search masthead leads into a compact category index and framed results. Profiles put direct contact first. Public colors and radii follow the runtime theme.",
     "keyCharacteristics": [
-      "Warm paper, navy and gold",
-      "Georgia headlines with Geist controls",
+      "Primary masthead with intersecting rings",
+      "Geist display type and controls",
       "Search above a responsive index",
       "Contact-first profiles",
       "Fixed slate admin palette"

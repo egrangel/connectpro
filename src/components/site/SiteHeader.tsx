@@ -16,7 +16,7 @@ export function SiteHeader({ branding, user }: SiteHeaderProps) {
   return (
     <header className="site-header">
       <div className="site-frame site-header-inner">
-        <Link href="/" className="flex min-w-0 items-center gap-3 font-semibold tracking-tight">
+        <Link href="/" className="site-brand-link">
           {branding.logoKey ? (
             // Box sized for a wide logo; a square one is contained inside it.
             <Image
@@ -31,7 +31,7 @@ export function SiteHeader({ branding, user }: SiteHeaderProps) {
           ) : (
             <span
               aria-hidden
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius)] bg-[var(--color-primary)] text-sm font-bold text-white shadow-[0_10px_22px_color-mix(in_srgb,var(--color-primary)_24%,transparent)]"
+              className="site-brand-initial"
             >
               {branding.siteName.charAt(0)}
             </span>
@@ -66,7 +66,7 @@ export function SiteHeader({ branding, user }: SiteHeaderProps) {
               <Link
                 href="/account"
                 title="Minha conta"
-                className="rounded-[var(--radius)] px-3 py-2 font-semibold transition hover:bg-white/70"
+                className="site-nav-link"
               >
                 <span className="sm:hidden">Conta</span>
                 <span className="hidden sm:inline">Olá, {user.displayName.split(" ")[0]}</span>
@@ -82,13 +82,13 @@ export function SiteHeader({ branding, user }: SiteHeaderProps) {
             <>
               <Link
                 href="/login"
-                className="rounded-[var(--radius)] px-3 py-2 font-semibold transition hover:bg-white/70"
+                className="site-nav-link"
               >
                 Entrar
               </Link>
               {/* What a visitor comes to do here is find someone or offer a
                   service; the account is created inside the advertise flow. */}
-              <Link href={authHref("/register", "/my-listings/new")} className="site-button">
+              <Link href={authHref("/register", "/my-listings/new")} className="site-button site-button-outline">
                 Anunciar meu serviço
               </Link>
             </>
