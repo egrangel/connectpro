@@ -43,7 +43,6 @@ function cardShape() {
 
 export function createHolodexScene(
   stage: HTMLElement,
-  ids: string[],
   onSelect: (id: string) => void,
   onContextLost: () => void,
 ) {
@@ -54,6 +53,7 @@ export function createHolodexScene(
   const raycaster = new Raycaster();
   const pointer = new Vector2();
   const cards = new Map<string, SceneCard>();
+  const hosts = new Map<string, HTMLElement>();
   const theme = getComputedStyle(stage);
   const primary = new Color(theme.getPropertyValue("--color-primary").trim() || "#1a3d8a");
   const accent = new Color(theme.getPropertyValue("--color-accent").trim() || "#b8741a");
@@ -82,7 +82,7 @@ export function createHolodexScene(
   };
   webgl.domElement.addEventListener("webglcontextlost", contextLost);
 
-  for (const id of ids) {
+  function addCard(id: string) {
     const host = document.createElement("div");
     host.className = "hd-card-host";
     host.dataset.profile = id;
@@ -100,6 +100,7 @@ export function createHolodexScene(
     group.visible = false;
     threeScene.add(group);
     cards.set(id, { group, host, fill, edge, offset: 0, opacity: 0, index: -1 });
+    hosts.set(id, host);
   }
 
   let collection: string[] = [];
@@ -221,7 +222,22 @@ export function createHolodexScene(
   }
 
   function setCollection(next: string[], preferred?: string) {
-    if (collection.length === next.length && collection.every((id, index) => id === next[index])) return;
+    if (collection.length === next.length && collection.every((id, index) => id === next[index])) return false;
+    const positions = new Map(next.map((id, index) => [id, index]));
+    // Keep the outgoing page long enough to fade. Older cards can be released.
+    for (const [id, card] of cards) {
+      if (card.index < 0 && !positions.has(id)) {
+        card.host.remove();
+        card.group.removeFromParent();
+        card.fill.dispose();
+        card.edge.dispose();
+        cards.delete(id);
+        hosts.delete(id);
+      }
+    }
+    for (const id of next) {
+      if (!cards.has(id)) addCard(id);
+    }
     collection = next;
     window.clearTimeout(wheelTimer);
     wheelTimer = 0;
@@ -230,11 +246,12 @@ export function createHolodexScene(
     delete stage.dataset.dragging;
     const nextIndex = Math.max(0, next.indexOf(preferred ?? selected));
     desiredSpacing = clamp(TWO_PI / Math.max(11, next.length), .34, .55);
-    for (const [id, card] of cards) card.index = next.indexOf(id);
+    for (const [id, card] of cards) card.index = positions.get(id) ?? -1;
     phase = target = nextIndex;
     velocity = 0;
     selected = next[nextIndex] ?? "";
     requestDraw();
+    return true;
   }
 
   function handleDown(event: PointerEvent) {
@@ -334,7 +351,7 @@ export function createHolodexScene(
   resize();
 
   return {
-    hosts: new Map(Array.from(cards, ([id, card]) => [id, card.host])),
+    hosts,
     setCollection,
     move: (by: number) => snap(target + by),
     dispose() {

@@ -45,14 +45,14 @@
         "purpose": "Straightens the member card during name entry."
       },
       {
-        "name": "directory-entry",
+        "name": "profile-heading-entry",
         "value": "180ms cubic-bezier(0.23, 1, 0.32, 1)",
-        "purpose": "Eases updated results and profile headings into place."
+        "purpose": "Eases the listing detail heading into place."
       },
       {
-        "name": "orbit-arrive",
-        "value": "1100ms cubic-bezier(0.23, 1, 0.32, 1)",
-        "purpose": "Turns the three network rings into their resting position."
+        "name": "holodex-profile-panel",
+        "value": "260ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Slides the profile detail in from the side on desktop and from the bottom on mobile."
       }
     ],
     "breakpoints": [
@@ -69,8 +69,8 @@
         "value": "54rem"
       },
       {
-        "name": "full-orbit",
-        "value": "64rem"
+        "name": "holodex-side-panel",
+        "value": "42rem"
       }
     ]
   },
@@ -126,9 +126,9 @@
   ],
   "narrative": {
     "northStar": "Find someone in the network",
-    "overview": "A high-contrast search masthead leads into a compact category index and framed results. Profiles put direct contact first. Public colors and radii follow the runtime theme.",
+    "overview": "Search and a compact category bar lead to the live Holodex. Visitors can browse the same results in a conventional grid. Profiles put direct contact first. Public colors and radii follow the runtime theme.",
     "keyCharacteristics": [
-      "Primary masthead with intersecting rings",
+      "Theme-tinted 3D deck with a grid alternative",
       "Geist display type and controls",
       "Search above a responsive index",
       "Contact-first profiles",

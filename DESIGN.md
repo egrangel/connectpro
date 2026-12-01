@@ -107,13 +107,13 @@ components:
 
 **Creative North Star — Find someone in the network**
 
-The homepage places the search inside a high-contrast masthead. Three intersecting rings echo the network emblem and turn into place on entry. A compact category index and cards prioritize finding a professional and reaching them directly.
+The homepage opens with the directory search and a scrollable category bar. The Holodex presents published listings as a spatial deck in a dark, theme-tinted stage. Its grid alternative uses the same published results.
 
 Public branding comes from runtime settings. The administration workspace uses a fixed slate palette so its controls remain legible while staff edit the public theme.
 
 ## Colors
 
-The masthead and primary actions use a 73% primary mix with black. Hovering actions deepens the mix to 57% primary. The accent marks ratings, curation and the selected sort. The public focus outline mixes 55% accent with ink.
+Primary actions use a 73% primary mix with black. Hovering actions deepens the mix to 57% primary. The Holodex stage uses deeper shades of the configured primary. The accent marks the selected card, ratings, curation and the selected sort. The public focus outline mixes 55% accent with ink.
 
 White defines interactive surfaces. A soft tint of primary marks active categories, profile headings and the invitation to advertise. The configured surface sets the canvas and ink supplies text and hairlines. Slate supplies the admin canvas, rail, navigation and focus colors.
 
@@ -125,7 +125,7 @@ Geist runs throughout the interface. Heavy display headlines use compact line he
 
 ## Layout
 
-The public frame caps at 76rem with fluid side gutters. The masthead is full width and its search stays within 38rem. Filtered routes keep the search above the results within the frame. Categories wrap on narrow screens and sit beside results at 48rem. Results use 15.75rem as the preferred minimum column width and reserve empty tracks for sparse result sets.
+The public frame caps at 76rem with fluid side gutters. Search and categories sit above the Holodex on every results page. The category row scrolls horizontally on narrow screens. The grid alternative uses 15.75rem as the preferred minimum column width and reserves empty tracks for sparse result sets.
 
 On profiles, contact methods come before the description in the reading order and move to the right column at 48rem. Account panels use a narrow measure and increase their inset padding at 40rem.
 
@@ -133,17 +133,17 @@ The admin rail sits above content on narrow screens and becomes a 13.75rem left 
 
 ## Elevation & Depth
 
-Tonal changes and hairlines establish boundaries. The masthead orbit turns once over 1100ms. Results and profile headers enter with a 180ms opacity and position transition. Reduced-motion preferences show these elements in their settled state. The account member card uses layered tinted shadows and a 420ms straightening transition.
+Tonal changes and hairlines establish boundaries. The Holodex uses perspective, layer depth and spring snapping. Profile details slide in as a side panel on desktop and a bottom sheet on mobile. Reduced-motion preferences show the deck and detail panel in their settled state. The account member card uses layered tinted shadows and a 420ms straightening transition.
 
 ## Shapes
 
-Controls, result cards and contact panels share the configured radius. The masthead meets the viewport edges. Sort options use pills. Admin rail links have 6px corners.
+Controls, the Holodex stage, result cards and contact panels share the configured radius. Sort options use pills. Admin rail links have 6px corners.
 
 ## Components
 
 - **Primary action and text field** share a 44px minimum height. The action uses white text on darkened primary. The white field gains a primary border on focus. The public keyboard outline is 3px with a 3px offset.
 - **Search** combines a labeled field, icon and submit button in one white group. The form wraps at narrow sizes and keeps the button readable.
-- **Categories** show the current choice with a primary tint and stronger weight. The homepage shows published counts and uses a disclosure for additional categories.
+- **Categories** show the current choice with a primary tint and stronger weight. The unfiltered homepage shows published counts.
 - **Listing preview** pairs a framed white card with optional 4:3 media, a link to the profile and an independent WhatsApp link when available. Ratings depend on review settings and recorded data.
 - **Profile contact** presents each channel with an icon, action label and destination. The first available channel takes the primary treatment, with WhatsApp first when supplied.
 - **Admin navigation** uses pale slate text on a dark rail, a lighter active surface and an underline for the current page.
@@ -157,7 +157,7 @@ Controls, result cards and contact panels share the configured radius. The masth
 
 ## Default banner photography
 
-The two bundled banner slides use original illustrative photography generated for the directory. Each WebP has a provenance sidecar. The directory displays the configured banner when the network adds its own photography, below the search masthead. Stored references to earlier bundled banner artwork resolve to the current assets.
+The two bundled banner slides use original illustrative photography generated for the directory. Each WebP has a provenance sidecar. The directory displays the configured banner when the network adds its own photography, below the Holodex results on the unfiltered homepage. Stored references to earlier bundled banner artwork resolve to the current assets.
 
 ## Account and member listings
 

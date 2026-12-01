@@ -196,28 +196,6 @@ body {
 .directory-search button { flex: 1 0 auto; padding-inline: clamp(.75rem, 3vw, 1.5rem); }
 @media (min-width: 24rem) { .directory-search button { flex-grow: 0; } }
 .directory-search input::placeholder { color: var(--color-muted); }
-.directory-layout { display: grid; gap: clamp(1.5rem, 4vw, 3rem); }
-.directory-categories { align-self: start; min-inline-size: 0; }
-.directory-categories h2 { margin-block-end: .75rem; font-size: 1.125rem; font-weight: 700; letter-spacing: -.02em; }
-.directory-categories ul { display: flex; flex-wrap: wrap; gap: .375rem; }
-.directory-categories li { min-inline-size: 0; max-inline-size: 100%; }
-.directory-categories a {
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  min-block-size: 2.75rem;
-  padding: .5rem .75rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius);
-  background: white;
-  font-size: .875rem;
-  font-weight: 550;
-  overflow-wrap: anywhere;
-}
-.directory-categories a:hover { border-color: var(--color-action); }
-.directory-categories a[aria-current] { background: var(--color-soft-primary); color: var(--color-action); font-weight: 700; }
-.directory-category-count { margin-inline-start: auto; color: var(--color-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
-.directory-results-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem; }
 /* auto-fill keeps empty tracks, so one or two listings stay card-sized instead
    of stretching across the frame while the directory is young. */
 .directory-results { display: grid; gap: 1.375rem; margin-top: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.75rem), 1fr)); }
@@ -269,8 +247,6 @@ body {
   .directory-hero:has(.directory-hero-media) { grid-template-columns: 1fr .9fr; }
   .directory-hero:has(.directory-hero-media) .directory-hero-copy { padding-right: clamp(1.5rem, 4vw, 4rem); }
   .directory-hero-media { aspect-ratio: auto; }
-  .directory-layout:has(.directory-categories) { grid-template-columns: minmax(12rem, .27fr) minmax(0, 1fr); }
-  .directory-categories ul { display: grid; }
   .listing-profile-grid { grid-template-columns: minmax(0, 1fr) minmax(15rem, .47fr); }
   .listing-contact { grid-column: 2; grid-row: 1; }
   .listing-profile-body { grid-column: 1; grid-row: 1; }
@@ -302,7 +278,6 @@ body {
 .listing-form-group legend { padding-right: .75rem; font-size: .875rem; font-weight: 700; }
 .admin-content .listing-form-group { border-color: #cbd5e1; }
 
-.directory-entry { max-inline-size: 40rem; margin-block-end: clamp(1.25rem, 3vw, 2rem); }
 .admin-listing-table { container-type: inline-size; }
 .admin-listing-table th[scope="row"] { overflow-wrap: anywhere; }
 
@@ -355,8 +330,6 @@ body {
 .password-toggle:hover { color: var(--color-text); }
 .password-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
 
-.directory-categories summary { min-block-size: 2.75rem; padding: .75rem 0; cursor: pointer; font-size: .875rem; font-weight: 650; }
-
 /* Thumbnail strip: fade the right edge so an overflowing row reads as scrollable. */
 .photo-strip { mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent); padding-right: 2rem; }
 
@@ -368,87 +341,11 @@ body {
   .site-nav .site-button { padding-inline: .75rem; }
 }
 
-.directory-opening {
-  background: var(--color-action);
-  color: white;
-  overflow: clip;
-}
-.directory-opening-inner {
-  position: relative;
-  padding-block: clamp(2.25rem, 5vw, 4.25rem);
-}
-.directory-opening-copy { position: relative; z-index: 1; max-inline-size: 46rem; }
-.directory-opening-copy > p {
-  max-inline-size: 48ch;
-  margin-block: 1rem 1.5rem;
-  color: color-mix(in srgb, white 87%, var(--color-action));
-  font-size: clamp(1rem, .95rem + .3vw, 1.125rem);
-  line-height: 1.55;
-}
-.directory-opening .display-title { text-wrap: pretty; }
-.directory-opening .directory-search { max-inline-size: 38rem; color: var(--color-text); }
-.directory-title-break { display: none; }
-.directory-orbit {
-  position: absolute;
-  inset-inline-end: -7.5rem;
-  inset-block-start: -6rem;
-  inline-size: 16rem;
-  aspect-ratio: 1;
-  pointer-events: none;
-  opacity: .24;
-  perspective: 40rem;
-  --orbit-line: color-mix(in srgb, var(--color-primary) 58%, white);
-  --orbit-node: color-mix(in srgb, var(--color-accent) 65%, white);
-}
-.directory-orbit-scene {
-  display: grid;
-  block-size: 100%;
-  place-items: center;
-  transform: rotateY(-18deg) rotateZ(-12deg);
-  transform-style: preserve-3d;
-}
-.directory-orbit-scene span {
-  grid-area: 1 / 1;
-  position: relative;
-  inline-size: 86%;
-  aspect-ratio: 1;
-  border: 1px solid var(--orbit-line);
-  border-radius: 50%;
-  transform: rotateZ(var(--orbit-angle)) rotateX(62deg);
-}
-.directory-orbit-scene span::after {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: 0;
-  inline-size: .625rem;
-  aspect-ratio: 1;
-  translate: 50% -50%;
-  border-radius: 50%;
-  background: var(--orbit-node);
-  content: "";
-}
-.directory-orbit-scene span:nth-child(1) { --orbit-angle: -38deg; }
-.directory-orbit-scene span:nth-child(2) { --orbit-angle: 81deg; }
-.directory-orbit-scene span:nth-child(3) { --orbit-angle: 202deg; }
-@media (min-width: 64rem) {
-  .directory-title-break { display: initial; }
-  .directory-orbit {
-    inset-inline-end: -2%;
-    inset-block-start: 50%;
-    inline-size: clamp(16rem, 29vw, 27rem);
-    translate: 0 -50%;
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .directory-orbit-scene { animation: orbit-arrive 1100ms var(--ease-out); }
-  .directory-result-content,
   .listing-profile-heading {
     transition: opacity 180ms var(--ease-out), translate 180ms var(--ease-out);
   }
   @starting-style {
-    .directory-result-content,
     .listing-profile-heading {
       opacity: .76;
       translate: 0 4px;
@@ -456,10 +353,6 @@ body {
   }
   .directory-search button { transition: scale 120ms var(--ease-out); }
   .directory-search button:active { scale: .97; }
-}
-
-@keyframes orbit-arrive {
-  from { transform: rotateY(-48deg) rotateZ(-24deg); }
 }
 
 /* Invitation while the directory is young (fewer than ten listings). */

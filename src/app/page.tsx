@@ -2,7 +2,8 @@ import { authHref } from "@/modules/auth/destination";
 import Link from "next/link";
 import { after } from "next/server";
 import { HeroBanner } from "@/components/site/HeroBanner";
-import { DirectoryCategories, DirectorySearch, SortOptions } from "@/components/search/SearchFilters";
+import { Holodex } from "@/components/holodex/Holodex";
+import { DirectoryCategoryTabs, DirectorySearch, SortOptions } from "@/components/search/SearchFilters";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { searchTerms } from "@/lib/text";
 import { countPublishedByCategory, listActiveCategories } from "@/modules/categories/service";
@@ -112,107 +113,58 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   // With zero listings the empty state already carries this invitation.
   const isYoungDirectory = !isBrowsing && results.total > 0 && results.total < YOUNG_DIRECTORY_THRESHOLD;
   const advertiseHref = authHref("/register", "/my-listings/new");
-  const ResultsHeading = isBrowsing ? "h1" : "h2";
+  const profiles = results.items.map((listing) => ({
+    id: listing.id,
+    name: listing.title,
+    category: listing.category.name,
+    location: listing.city ?? undefined,
+    description: listing.description,
+    rating: reviewsEnabled && listing.ratingCount > 0 ? listing.ratingAvg : undefined,
+    portrait: listing.photos[0]?.storageKey,
+    href: `/p/${listing.slug}`,
+  }));
+  const grid = (
+    <section className="directory-results" aria-labelledby="grade-listagens">
+      <h2 id="grade-listagens" className="sr-only">Anúncios em grade</h2>
+      {results.items.map((listing) => (
+        <ListingCard key={listing.id} listing={listing} showRating={reviewsEnabled} />
+      ))}
+    </section>
+  );
 
   return (
     <>
-      {!isBrowsing && (
-        <section className="directory-opening" aria-labelledby="opening-title">
-          <div className="site-frame directory-opening-inner">
-            <div className="directory-opening-copy">
-              <h1 id="opening-title" className="display-title">
-                Encontre profissionais<br className="directory-title-break" /> da nossa rede.
-              </h1>
-              <p>
-                Serviços da nossa comunidade, com anúncios revisados pela administração
-                e contato direto com quem faz.
-              </p>
-              <DirectorySearch query={query} />
-            </div>
-            <div className="directory-orbit" aria-hidden="true">
-              <div className="directory-orbit-scene">
-                <span />
-                <span />
-                <span />
-              </div>
-            </div>
-          </div>
-        </section>
+      <Holodex directory={{
+        profiles,
+        heading: query.q ? `Resultados para “${query.q}”` : "Profissionais da nossa rede",
+        summary: "Encontre profissionais da comunidade e fale diretamente com quem faz.",
+        count: `${results.total} ${results.total === 1 ? "anúncio" : "anúncios"}`,
+        search: <DirectorySearch key={query.q ?? ""} query={query} />,
+        filters: <DirectoryCategoryTabs categories={categories} query={query} counts={categoryCounts} />,
+        sort: reviewsEnabled && results.total > 1 ? <SortOptions query={query} /> : undefined,
+        grid,
+        empty: <EmptyResults query={query.q} isFiltered={Boolean(query.q || query.category)} />,
+      }} />
+
+      {results.pageCount > 1 && (
+        <nav aria-label="Paginação" className="site-frame mt-8 flex flex-wrap items-center justify-center gap-3 text-sm">
+          {results.page > 1 && (
+            <Link href={pageHref(params, results.page - 1)} className="site-button site-button-outline">Anterior</Link>
+          )}
+          <span className="text-[var(--color-muted)]">
+            Página {results.page} de {results.pageCount}
+          </span>
+          {results.page < results.pageCount && (
+            <Link href={pageHref(params, results.page + 1)} className="site-button site-button-outline">Próxima</Link>
+          )}
+        </nav>
       )}
+
       {hasBanner && (
         <div className="site-frame">
           <HeroBanner banner={{ ...config.banner, slides: ownSlides }} />
         </div>
       )}
-
-      <section id="listagens" className="site-frame directory-section" aria-labelledby="directory-title">
-        {isBrowsing && (
-          <div className="directory-entry">
-            <DirectorySearch key={query.q ?? ""} query={query} />
-          </div>
-        )}
-        <div className="directory-layout">
-          {categories.length > 0 && (
-            <DirectoryCategories categories={categories} query={query} counts={categoryCounts} />
-          )}
-          <div className="min-w-0">
-            <div className="directory-results-heading">
-              <div>
-                <ResultsHeading id="directory-title" className="section-title">
-                  {query.q ? `Resultados para “${query.q}”` : "Profissionais da rede"}
-                </ResultsHeading>
-                <p className="mt-1 text-sm font-semibold text-[var(--color-muted)]">
-                  {results.total} {results.total === 1 ? "anúncio" : "anúncios"}
-                </p>
-              </div>
-              {reviewsEnabled && results.total > 1 && <SortOptions query={query} />}
-            </div>
-
-            <div className="directory-result-content" key={JSON.stringify(query)}>
-              {results.items.length === 0 ? (
-                <EmptyResults query={query.q} isFiltered={Boolean(query.q || query.category)} />
-              ) : (
-                <div className="directory-results">
-                  {results.items.map((listing) => (
-                    <ListingCard
-                      key={listing.id}
-                      listing={listing}
-                      showRating={reviewsEnabled}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {results.pageCount > 1 && (
-              <nav
-                aria-label="Paginação"
-                className="mt-12 flex items-center justify-center gap-3 text-sm"
-              >
-                {results.page > 1 && (
-                  <Link
-                    href={pageHref(params, results.page - 1)}
-                    className="rounded-[var(--radius)] border border-[var(--color-line)] bg-white/80 px-4 py-2 font-bold transition hover:bg-white"
-                  >
-                    Anterior
-                  </Link>
-                )}
-                <span className="text-[var(--color-muted)]">
-                  Página {results.page} de {results.pageCount}
-                </span>
-                {results.page < results.pageCount && (
-                  <Link
-                    href={pageHref(params, results.page + 1)}
-                    className="rounded-[var(--radius)] border border-[var(--color-line)] bg-white/80 px-4 py-2 font-bold transition hover:bg-white"
-                  >
-                    Próxima
-                  </Link>
-                )}
-              </nav>
-            )}
-          </div>
-        </div>
-      </section>
 
       {isYoungDirectory && (
         <section className="site-frame directory-invite" aria-labelledby="invite-title">

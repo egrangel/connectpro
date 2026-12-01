@@ -4,14 +4,15 @@ export type Category = (typeof categories)[number];
 export interface Professional {
   id: string;
   name: string;
-  specialty: string;
-  category: Category;
-  company: string;
-  location: string;
+  specialty?: string;
+  category: string;
+  company?: string;
+  location?: string;
   description: string;
-  focus: string;
-  rating: number;
-  portrait: string;
+  focus?: string;
+  rating?: number;
+  portrait?: string;
+  href?: string;
 }
 
 type ProfileEntry = [name: string, specialty: string, company: string, location: string, description: string, focus: string, rating: number];

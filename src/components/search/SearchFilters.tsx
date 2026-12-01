@@ -51,46 +51,27 @@ export function DirectorySearch({ query }: Pick<SearchFiltersProps, "query">) {
   );
 }
 
-export function DirectoryCategories({ categories, query, counts }: SearchFiltersProps) {
-  const firstCategories = categories.slice(0, 3);
-  const activeCategory = categories.find((category) => category.slug === query.category);
-  if (activeCategory && !firstCategories.includes(activeCategory)) firstCategories.push(activeCategory);
-  const remaining = categories.filter((category) => !firstCategories.includes(category));
-
-  const categoryLink = (category: Category) => {
-    const selected = category.slug === query.category;
-    const count = counts ? counts.get(category.id) ?? 0 : undefined;
-    return (
-      <li key={category.id}>
-        <Link href={buildHref(query, { category: selected ? undefined : category.slug })} aria-current={selected ? "true" : undefined}>
-          <span>{category.name}</span>
-          {count !== undefined && (
-            <span className="directory-category-count">
-              {count}<span className="sr-only"> {count === 1 ? "anúncio" : "anúncios"}</span>
-            </span>
-          )}
-        </Link>
-      </li>
-    );
-  };
-
+export function DirectoryCategoryTabs({ categories, query, counts }: SearchFiltersProps) {
+  if (!categories.length) return null;
   return (
-    <nav className="directory-categories" aria-labelledby="category-heading">
-      <h2 id="category-heading">Categorias</h2>
-      <ul>
-        <li>
-          <Link href={buildHref(query, { category: undefined })} aria-current={!query.category ? "true" : undefined}>
-            Todas as categorias
+    <nav aria-label="Categorias de profissionais" className="flex items-center gap-1.5">
+      <Link href={buildHref(query, { category: undefined })} aria-current={!query.category ? "true" : undefined}>
+        Todas as categorias
+      </Link>
+      {categories.map((category) => {
+        const current = query.category === category.slug;
+        const count = counts?.get(category.id) ?? 0;
+        return (
+          <Link
+            key={category.id}
+            href={buildHref(query, { category: current ? undefined : category.slug })}
+            aria-current={current ? "true" : undefined}
+          >
+            {category.name}
+            {counts && <span className="ml-1.5 text-xs tabular-nums">{count}<span className="sr-only"> {count === 1 ? "anúncio" : "anúncios"}</span></span>}
           </Link>
-        </li>
-        {firstCategories.map(categoryLink)}
-      </ul>
-      {remaining.length > 0 && (
-        <details className="mt-2">
-          <summary>Mais categorias ({remaining.length})</summary>
-          <ul>{remaining.map(categoryLink)}</ul>
-        </details>
-      )}
+        );
+      })}
     </nav>
   );
 }
